@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KPI Driver 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f3ee;--surface:#fff;--ink:#1f2620;--mute:#667064;--line:#d9dccf;--brand:#3f4a3c;--brand-ink:#f2f3ee;--amber:#e0a100;
+--g:#d6ecd9;--gt:#1f5e33;--y:#fbefc2;--yt:#7a5a00;--r:#f6d4cd;--rt:#8f2a1a;--na:#ebece6;--nat:#8a9186;
+--h:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--b:'Figtree','Segoe UI',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#151a15;--surface:#1e251e;--ink:#e9ece4;--mute:#9aa496;--line:#323c31;--brand:#4d5b49;--brand-ink:#f2f3ee;
+--g:#1d3b25;--gt:#9fd9b0;--y:#40350f;--yt:#f0cf68;--r:#4a211b;--rt:#f1a698;--na:#232a23;--nat:#7c867a}}
+:root[data-theme=dark]{--bg:#151a15;--surface:#1e251e;--ink:#e9ece4;--mute:#9aa496;--line:#323c31;--brand:#4d5b49;--brand-ink:#f2f3ee;
+--g:#1d3b25;--gt:#9fd9b0;--y:#40350f;--yt:#f0cf68;--r:#4a211b;--rt:#f1a698;--na:#232a23;--nat:#7c867a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--b);padding-top:env(safe-area-inset-top,0px)}
+h1,h2,h3{font-family:var(--h);margin:0;letter-spacing:-.01em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{background:var(--brand);color:var(--brand-ink)}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:28px 0 0}
+.top h1{font-size:clamp(26px,4vw,40px);line-height:1.05}
+.top p{margin:6px 0 0;opacity:.8;max-width:52ch}
+.lane{height:6px;margin-top:22px;background:repeating-linear-gradient(90deg,var(--amber) 0 28px,transparent 28px 48px);opacity:.9}
+nav{display:flex;gap:4px;overflow-x:auto;padding-top:14px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:inherit;opacity:.75;padding:10px 14px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{opacity:1;border-color:var(--amber);font-weight:600}
+.tools{display:flex;gap:8px;align-items:center}
+.tools a{text-decoration:none;font-size:15px}
+.tools select,.tools button,.tools a{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:6px 10px;color:inherit;cursor:pointer}
+.tools option{color:#1f2620}
+main{padding:28px 0 60px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:24px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.stat b{display:block;font:700 30px/1.1 var(--h)}
+.stat span{color:var(--mute);font-size:13px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:20px}
+.panel h2{font-size:20px;margin-bottom:4px}
+.hint{color:var(--mute);font-size:13px;margin:0 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;text-align:center;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{font-weight:600;font-size:13px;color:var(--mute)}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:var(--surface)}
+tr.row{cursor:pointer}tr.row:hover td{background:var(--na)}
+.chip{display:inline-block;min-width:54px;padding:3px 6px;border-radius:5px;font-size:13px;font-weight:500}
+.g{background:var(--g);color:var(--gt)}.y{background:var(--y);color:var(--yt)}.r{background:var(--r);color:var(--rt)}.na{background:var(--na);color:var(--nat)}
+.rank{color:var(--mute);font-size:13px;margin-right:8px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:12px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:18px}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+input[type=number],input[type=text],select.f{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.pgrid{display:grid;gap:10px}
+.prow{display:grid;grid-template-columns:minmax(150px,1.2fr) 70px minmax(110px,1fr) 100px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.prow small{color:var(--mute);display:block}
+.total{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:12px;flex-wrap:wrap}
+.total b{font:700 34px var(--h)}
+.btn{background:var(--brand);color:var(--brand-ink);border:0;border-radius:6px;padding:10px 16px;cursor:pointer;font-weight:600}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:none;color:var(--rt);border:1px solid var(--rt)}
+.helper{display:flex;gap:8px;align-items:end;margin:8px 0 0;flex-wrap:wrap}
+.helper input{width:90px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chips span{display:inline-flex;gap:6px;align-items:center;background:var(--na);border-radius:20px;padding:4px 6px 4px 12px}
+.chips button{border:0;background:none;cursor:pointer;color:var(--mute);font-size:16px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+svg text{fill:var(--mute);font:12px var(--b)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media (max-width:640px){.prow{grid-template-columns:1fr 1fr}.prow>:first-child{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1 id="ttl">KPI Driver 2027</h1>
+    <p>Penilaian bulanan driver: absen, insiden, attitude, service excellent, administrasi, dan perawatan mobil.</p>
+   </div>
+   <div class="tools">
+    <select id="yr" aria-label="Tahun"></select>
+    <a data-nav="dashboard.html" href="dashboard.html">Buka dashboard</a>
+    <a data-nav="import.html" href="import.html">Impor data</a>
+    <button id="theme" type="button" aria-label="Ganti tema terang atau gelap">Tema</button>
+   </div>
+  </div>
+  <div class="lane" aria-hidden="true"></div>
+  <nav role="tablist" aria-label="Menu utama">
+   <button role="tab" data-v="rekap">Rekap</button>
+   <button role="tab" data-v="input">Input penilaian</button>
+   <button role="tab" data-v="detail">Detail driver</button>
+   <button role="tab" data-v="atur">Pengaturan</button>
+  </nav>
+ </div>
+</header>
+<main class="wrap" id="app"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const YR=+(new URLSearchParams(location.search).get('y'))||2027;
+const CFG={year:YR,good:95,ok:90,key:'kpi-driver-'+YR};
+const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const DEF={
+ drivers:['Acho','Ari Set','Erwin','Nunung','Amar','Joko','Afif','Arie','Iklil'],
+ params:[
+  {id:'absen',name:'Absen',desc:'100% on time',w:15},
+  {id:'insiden',name:'Insiden',desc:'0% insiden',w:40},
+  {id:'attitude',name:'Attitude',desc:'Penilaian internal bulanan',w:10},
+  {id:'service',name:'Service excellent',desc:'Penilaian user ke driver',w:15},
+  {id:'admin',name:'Administrasi',desc:'Catatan administrasi harian',w:10},
+  {id:'mobil',name:'Perawatan mobil',desc:'Penilaian user ke kendaraan',w:10}],
+ data:{}};
+let S=load(),view='rekap',sel=null;
+function load(){try{const d=JSON.parse(localStorage.getItem(CFG.key));if(d&&d.drivers)return d}catch(e){}return structuredClone(DEF)}
+function save(){try{localStorage.setItem(CFG.key,JSON.stringify(S))}catch(e){toast('Penyimpanan browser tidak tersedia. Gunakan Ekspor JSON.')}}
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key=(d,m)=>d+'|'+m;
+const fmt=n=>n==null?'–':n.toFixed(2)+'%';
+const cls=s=>s==null?'na':s>=CFG.good?'g':s>=CFG.ok?'y':'r';
+function score(d,m){const r=S.data[key(d,m)];if(!r)return null;let t=0;for(const p of S.params){if(r[p.id]==null||r[p.id]==='')return null;t+=r[p.id]*p.w/100}return t}
+function avg(d){const a=BLN.map((_,m)=>score(d,m)).filter(x=>x!=null);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
+const chip=s=>`<span class="chip ${cls(s)}">${s==null?'–':s.toFixed(2)}</span>`;
+
+function render(){
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
+ ({rekap:vRekap,input:vInput,detail:vDetail,atur:vAtur})[view]();
+}
+
+function vRekap(){
+ const rows=S.drivers.map(d=>({d,a:avg(d)})).sort((x,y)=>(y.a??-1)-(x.a??-1));
+ const done=rows.filter(r=>r.a!=null),team=done.length?done.reduce((s,r)=>s+r.a,0)/done.length:null;
+ const low=done.filter(r=>r.a<CFG.ok).length;
+ const filled=S.drivers.reduce((n,d)=>n+BLN.filter((_,m)=>score(d,m)!=null).length,0);
+ $('#app').innerHTML=`
+ <div class="stats">
+  <div class="stat"><b>${fmt(team)}</b><span>Rata-rata skor tim</span></div>
+  <div class="stat"><b>${done.length?esc(done[0].d):'–'}</b><span>Skor rata-rata tertinggi${done.length?' ('+fmt(done[0].a)+')':''}</span></div>
+  <div class="stat"><b>${low}</b><span>Driver di bawah ${CFG.ok}%</span></div>
+  <div class="stat"><b>${filled}/${S.drivers.length*12}</b><span>Penilaian bulanan terisi</span></div>
+ </div>
+ <section class="panel"><h2>Rekap skor akhir ${CFG.year}</h2>
+  <p class="hint">Klik nama driver untuk melihat rincian per parameter.</p>
+  ${S.drivers.length?`<div class="scroll"><table><thead><tr><th>Driver</th>${BLN.map(b=>`<th>${b}</th>`).join('')}<th>Rata-rata</th></tr></thead><tbody>
+  ${rows.map((r,i)=>`<tr class="row" data-d="${esc(r.d)}"><td><span class="rank">${i+1}</span>${esc(r.d)}</td>${BLN.map((_,m)=>`<td>${chip(score(r.d,m))}</td>`).join('')}<td><b>${chip(r.a)}</b></td></tr>`).join('')}
+  </tbody></table></div>`:'<div class="empty">Belum ada driver. Tambahkan di menu Pengaturan.</div>'}
+  <div class="legend"><span><span class="chip g">≥ ${CFG.good}</span> Sangat baik</span><span><span class="chip y">${CFG.ok}–${CFG.good-.01}</span> Baik</span><span><span class="chip r">&lt; ${CFG.ok}</span> Perlu pembinaan</span><span><span class="chip na">–</span> Belum diisi</span></div>
+ </section>`;
+ document.querySelectorAll('tr.row').forEach(r=>r.onclick=()=>{sel=r.dataset.d;view='detail';render()});
+}
+
+function vInput(){
+ const now=new Date(),m0=now.getFullYear()===CFG.year?now.getMonth():0;
+ $('#app').innerHTML=`<section class="panel"><h2>Input penilaian bulanan</h2>
+ <p class="hint">Isi hasil tiap parameter dalam persen (0–100). Skor akhir dihitung otomatis: bobot × hasil.</p>
+ <div class="form">
+  <div><label for="fd">Driver</label><select class="f" id="fd">${S.drivers.map(d=>`<option ${d===sel?'selected':''}>${esc(d)}</option>`).join('')}</select></div>
+  <div><label for="fm">Bulan</label><select class="f" id="fm">${BLN.map((b,i)=>`<option value="${i}" ${i===m0?'selected':''}>${b} ${CFG.year}</option>`).join('')}</select></div>
+ </div>
+ <div class="pgrid" id="pg"></div>
+ <div class="helper"><div><label for="ho">Hari tepat waktu</label><input type="number" id="ho" min="0"></div><div><label for="ht">Total hari kerja</label><input type="number" id="ht" min="1"></div><button class="btn alt" type="button" id="hc">Hitung absen</button></div>
+ <div class="total"><div><span class="hint" style="margin:0">Skor akhir bulan ini</span><br><b id="tot">–</b></div><button class="btn" id="sv" type="button">Simpan penilaian</button></div>
+ </section>`;
+ const fill=()=>{
+  const r=S.data[key($('#fd').value,$('#fm').value)]||{};
+  $('#pg').innerHTML=S.params.map(p=>`<div class="prow"><div><b>${esc(p.name)}</b><small>${esc(p.desc)}</small></div><div>${p.w}%</div><input type="number" min="0" max="100" step="0.01" data-p="${p.id}" aria-label="Hasil ${esc(p.name)}" value="${r[p.id]??''}"><div data-c="${p.id}">–</div></div>`).join('');
+  $('#pg').querySelectorAll('input').forEach(i=>i.oninput=calc);calc();
+ };
+ function calc(){let t=0,all=true;S.params.forEach(p=>{const v=$(`[data-p=${p.id}]`).value;const c=$(`[data-c=${p.id}]`);if(v===''){c.textContent='–';all=false}else{const x=Math.min(100,Math.max(0,+v))*p.w/100;t+=x;c.textContent=x.toFixed(2)+'%'}});$('#tot').textContent=all?t.toFixed(2)+'%':'Belum lengkap'}
+ $('#fd').onchange=$('#fm').onchange=fill;
+ $('#hc').onclick=()=>{const o=+$('#ho').value,t=+$('#ht').value;if(t>0&&o>=0&&o<=t){$('[data-p=absen]').value=(o/t*100).toFixed(2);calc()}else toast('Isi hari tepat waktu dan total hari kerja dengan benar.')};
+ $('#sv').onclick=()=>{
+  const d=$('#fd').value,m=$('#fm').value,r={};
+  for(const p of S.params){const v=$(`[data-p=${p.id}]`).value;if(v!==''){const n=+v;if(n<0||n>100){toast(p.name+' harus antara 0 dan 100.');return}r[p.id]=n}}
+  if(!d){toast('Pilih driver terlebih dahulu.');return}
+  S.data[key(d,m)]=r;save();toast('Penilaian disimpan: '+d+', '+BLN[m]);
+ };
+ if(S.drivers.length)fill();else $('#pg').innerHTML='<div class="empty">Belum ada driver. Tambahkan di menu Pengaturan.</div>';
+}
+
+function vDetail(){
+ if(!S.drivers.includes(sel))sel=S.drivers[0];
+ if(!sel){$('#app').innerHTML='<div class="panel empty">Belum ada driver.</div>';return}
+ const sc=BLN.map((_,m)=>score(sel,m));
+ const W=640,H=200,L=40,B=26,T=14,lo=80,hi=100,xs=m=>L+m*((W-L-14)/11),ys=v=>T+(hi-Math.min(hi,Math.max(lo,v)))/(hi-lo)*(H-T-B);
+ const pts=sc.map((v,m)=>v==null?null:[xs(m),ys(v)]);
+ let path='';pts.forEach(p=>{if(p)path+=(path&&path.endsWith('|')?'':path?'L':'M')+p[0]+' '+p[1]});
+ $('#app').innerHTML=`
+ <section class="panel"><div class="form" style="margin:0"><div><label for="ds">Driver</label><select class="f" id="ds">${S.drivers.map(d=>`<option ${d===sel?'selected':''}>${esc(d)}</option>`).join('')}</select></div></div></section>
+ <section class="panel"><h2>${esc(sel)}: tren skor ${CFG.year}</h2><p class="hint">Rata-rata ${fmt(avg(sel))}</p>
+  <div class="scroll"><svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:420px" role="img" aria-label="Grafik skor bulanan ${esc(sel)}">
+  ${[80,85,90,95,100].map(v=>`<line x1="${L}" x2="${W-8}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--line)"/><text x="${L-6}" y="${ys(v)+4}" text-anchor="end">${v}</text>`).join('')}
+  <line x1="${L}" x2="${W-8}" y1="${ys(CFG.good)}" y2="${ys(CFG.good)}" stroke="var(--amber)" stroke-dasharray="6 5"/>
+  ${BLN.map((b,m)=>`<text x="${xs(m)}" y="${H-6}" text-anchor="middle">${b}</text>`).join('')}
+  ${path?`<path d="${path}" fill="none" stroke="var(--brand)" stroke-width="2.5"/>`:''}
+  ${pts.map((p,m)=>p?`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="var(--brand)"><title>${BLN[m]}: ${sc[m].toFixed(2)}%</title></circle>`:'').join('')}
+  </svg></div><p class="hint" style="margin:6px 0 0">Garis putus-putus kuning menandai target ${CFG.good}%.</p></section>
+ <section class="panel"><h2>Rincian per parameter</h2><p class="hint">Hasil (%) tiap parameter. Baris terakhir adalah skor akhir.</p>
+  <div class="scroll"><table><thead><tr><th>Parameter (bobot)</th>${BLN.map(b=>`<th>${b}</th>`).join('')}</tr></thead><tbody>
+  ${S.params.map(p=>`<tr><td>${esc(p.name)} (${p.w}%)</td>${BLN.map((_,m)=>{const v=(S.data[key(sel,m)]||{})[p.id];return `<td>${v==null?'–':(+v).toFixed(2)}</td>`}).join('')}</tr>`).join('')}
+  <tr><td><b>Skor akhir</b></td>${sc.map(s=>`<td>${chip(s)}</td>`).join('')}</tr></tbody></table></div></section>`;
+ $('#ds').onchange=e=>{sel=e.target.value;render()};
+}
+
+function vAtur(){
+ const tw=S.params.reduce((s,p)=>s+p.w,0);
+ $('#app').innerHTML=`
+ <section class="panel"><h2>Parameter dan bobot</h2><p class="hint">Total bobot harus 100%. Saat ini: <b>${tw}%</b>${tw!==100?' (belum 100%, skor akhir tidak akurat)':''}.</p>
+  <div class="form">${S.params.map(p=>`<div><label for="w-${p.id}">${esc(p.name)}, ${esc(p.desc)}</label><input type="number" id="w-${p.id}" min="0" max="100" value="${p.w}" data-w="${p.id}"></div>`).join('')}</div>
+  <button class="btn" id="sw" type="button">Simpan bobot</button></section>
+ <section class="panel"><h2>Daftar driver</h2><p class="hint">Menghapus driver juga menghapus semua nilainya.</p>
+  <div class="chips">${S.drivers.map(d=>`<span>${esc(d)}<button type="button" data-rm="${esc(d)}" aria-label="Hapus ${esc(d)}">×</button></span>`).join('')}</div>
+  <div class="helper" style="margin:0"><div><label for="nd">Nama driver baru</label><input type="text" id="nd" style="width:220px"></div><button class="btn" id="ad" type="button">Tambah driver</button></div></section>
+ <section class="panel"><h2>Data</h2><p class="hint">Data tersimpan di browser ini saja. Ekspor JSON untuk cadangan atau untuk memindahkan data ke perangkat lain.</p>
+  <div class="acts"><button class="btn" id="ej" type="button">Ekspor JSON</button><button class="btn alt" id="ec" type="button">Ekspor CSV</button><button class="btn alt" id="ij" type="button">Impor JSON</button><button class="btn alt" id="sm" type="button">Muat data contoh</button><button class="btn danger" id="rs" type="button">Hapus semua data</button></div>
+  <input type="file" id="fi" accept="application/json" hidden></section>`;
+ $('#sw').onclick=()=>{S.params.forEach(p=>p.w=+$(`[data-w=${p.id}]`).value||0);save();toast('Bobot disimpan');vAtur()};
+ $('#ad').onclick=()=>{const n=$('#nd').value.trim();if(!n)return toast('Isi nama driver.');if(S.drivers.includes(n))return toast('Nama driver sudah ada.');S.drivers.push(n);save();vAtur()};
+ document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const d=b.dataset.rm;if(!confirm('Hapus '+d+' beserta semua nilainya?'))return;S.drivers=S.drivers.filter(x=>x!==d);Object.keys(S.data).forEach(k=>{if(k.startsWith(d+'|'))delete S.data[k]});save();vAtur()});
+ $('#ej').onclick=()=>dl('kpi-driver-'+CFG.year+'.json',JSON.stringify(S,null,2),'application/json');
+ $('#ec').onclick=()=>{const h=['Driver','Bulan',...S.params.map(p=>p.name),'Skor akhir'];const rows=[h];S.drivers.forEach(d=>BLN.forEach((b,m)=>{const r=S.data[key(d,m)];if(r){const s=score(d,m);rows.push([d,b,...S.params.map(p=>r[p.id]??''),s==null?'':s.toFixed(2)])}}));dl('kpi-driver-'+CFG.year+'.csv',rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')};
+ $('#ij').onclick=()=>$('#fi').click();
+ $('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.drivers||!d.params||!d.data)throw 0;S=d;save();toast('Data diimpor');vAtur()}catch(x){toast('File tidak valid. Gunakan file hasil Ekspor JSON.')}})};
+ $('#sm').onclick=()=>{if(!confirm('Data contoh akan menimpa nilai Jan–Mar. Lanjutkan?'))return;let s=7;const rnd=()=>(s=(s*9301+49297)%233280)/233280;
+  S.drivers.forEach(d=>[0,1,2].forEach(m=>{S.data[key(d,m)]={absen:+(92+rnd()*8).toFixed(2),insiden:100,attitude:+(80+Math.round(rnd()*4)*2.5).toFixed(2),service:100,admin:+(70+Math.round(rnd()*4)*5).toFixed(2),mobil:+(80+Math.round(rnd()*2)*5).toFixed(2)}}));save();toast('Data contoh dimuat');vAtur()};
+ $('#rs').onclick=()=>{if(confirm('Hapus semua penilaian? Tindakan ini tidak bisa dibatalkan.')){S.data={};save();toast('Semua data dihapus')}};
+}
+
+function dl(n,c,t){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:t}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});
+$('#theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark'};
+function yearUI(){const ys=new Set([2024,2025,2026,2027,CFG.year]);
+ try{Object.keys(localStorage).forEach(k=>{const m=/^kpi-driver-(\d{4})$/.exec(k);if(m)ys.add(+m[1])})}catch(e){}
+ const s=$('#yr');s.innerHTML=[...ys].sort().map(y=>`<option ${y===CFG.year?'selected':''}>${y}</option>`).join('');
+ s.onchange=()=>{location.search='?y='+s.value};
+ $('#ttl').textContent=$('#ttl').textContent.replace('2027',CFG.year);document.title=document.title.replace('2027',CFG.year);
+ document.querySelectorAll('a[data-nav]').forEach(a=>a.href=a.dataset.nav+'?y='+CFG.year)}
+yearUI();
+render();
+</script>
+</body>
+</html>

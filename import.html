@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impor data KPI Driver</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f2f3ee;--surface:#fff;--ink:#1f2620;--mute:#667064;--line:#d9dccf;--brand:#3f4a3c;--brand-ink:#f2f3ee;--amber:#e0a100;--ok:#1f5e33;--warn:#7a5a00;--bad:#8f2a1a;--na:#ebece6;
+--h:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--b:'Figtree','Segoe UI',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#151a15;--surface:#1e251e;--ink:#e9ece4;--mute:#9aa496;--line:#323c31;--brand:#4d5b49;--ok:#9fd9b0;--warn:#f0cf68;--bad:#f1a698;--na:#232a23}}
+:root[data-theme=dark]{--bg:#151a15;--surface:#1e251e;--ink:#e9ece4;--mute:#9aa496;--line:#323c31;--brand:#4d5b49;--ok:#9fd9b0;--warn:#f0cf68;--bad:#f1a698;--na:#232a23}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--b);padding-top:env(safe-area-inset-top,0px)}
+h1,h2{font-family:var(--h);margin:0;letter-spacing:-.01em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+header{background:var(--brand);color:var(--brand-ink)}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:28px 0 0}
+.top h1{font-size:clamp(26px,4vw,38px);line-height:1.05}
+.top p{margin:6px 0 0;opacity:.8}
+.lane{height:6px;margin:22px 0 14px;background:repeating-linear-gradient(90deg,var(--amber) 0 28px,transparent 28px 48px)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools a{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);border-radius:6px;padding:6px 10px;color:inherit;text-decoration:none;font-size:14px}
+main{padding:28px 0 60px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:20px}
+.panel h2{font-size:19px;margin-bottom:4px}
+.hint{color:var(--mute);font-size:13px;margin:0 0 12px}
+.btn{background:var(--brand);color:var(--brand-ink);border:0;border-radius:6px;padding:10px 16px;cursor:pointer;font-weight:600}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:26px;text-align:center;color:var(--mute);margin-bottom:12px}
+.drop.over{border-color:var(--amber);background:var(--na)}
+.file{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.fh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.tag{font-size:12px;background:var(--na);border-radius:20px;padding:2px 10px;color:var(--mute)}
+.file label{font-size:13px;color:var(--mute);display:inline-flex;gap:8px;align-items:center;margin:8px 0 0}
+.file input[type=number]{width:90px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.file p{margin:6px 0 0;font-size:14px}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+details{margin-top:6px;font-size:13px}summary{cursor:pointer}
+details ul{margin:6px 0 0;padding-left:18px;max-height:180px;overflow:auto}
+.radio{display:grid;gap:8px;margin:10px 0 14px}
+.radio label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600;font-size:13px}
+.res{background:var(--na);border-radius:8px;padding:12px 14px;margin-top:14px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top">
+  <div><h1>Impor data KPI Driver</h1><p>Masukkan data Excel tahun-tahun sebelumnya ke website ini.</p></div>
+  <div class="tools"><a href="index.html">Input &amp; pengelolaan</a><a href="dashboard.html">Dashboard</a></div>
+ </div>
+ <div class="lane" aria-hidden="true"></div>
+</div></header>
+<main class="wrap">
+ <section class="panel"><h2>1. Pilih file Excel</h2>
+  <p class="hint">Bisa memilih beberapa file sekaligus, misalnya KPI 2024, 2025, dan 2026. Dari Google Sheets: File → Download → Microsoft Excel (.xlsx).</p>
+  <div class="drop" id="drop">Tarik file ke sini, atau <button class="btn alt" id="pick" type="button">Pilih file</button>
+   <input type="file" id="fi" accept=".xlsx,.xls,.csv" multiple hidden></div>
+  <div class="acts"><button class="btn alt" id="tpl" type="button">Unduh template impor (.xlsx)</button>
+  <span class="hint" style="margin:0">Dua format dikenali otomatis: <b>spreadsheet lama</b> (satu tab per driver, seperti file 2026) dan <b>template</b> (satu tabel datar).</span></div>
+ </section>
+ <section class="panel" id="s2" hidden><h2>2. Periksa hasil pembacaan</h2>
+  <p class="hint">Pastikan jumlah penilaian dan tahun sudah benar sebelum diimpor. Belum ada data yang diubah.</p><div id="files"></div></section>
+ <section class="panel" id="s3" hidden><h2>3. Impor ke website</h2><div id="sum"></div>
+  <div class="radio">
+   <label><input type="radio" name="mode" value="merge" checked><span><b>Gabungkan.</b> Data yang sudah ada tetap, bulan yang sama ditimpa dengan data baru.</span></label>
+   <label><input type="radio" name="mode" value="replace"><span><b>Ganti seluruh data tahun tersebut.</b> Semua penilaian tahun itu di browser ini dihapus dulu.</span></label>
+  </div>
+  <button class="btn" id="go" type="button">Impor data</button><div id="res"></div></section>
+</main>
+
+<script>
+/* ===== Logika baca & simpan (dapat diuji tanpa browser) ===== */
+const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const MON={jan:0,januari:0,feb:1,februari:1,mar:2,maret:2,apr:3,april:3,mei:4,jun:5,juni:5,jul:6,juli:6,agu:7,ags:7,agustus:7,sep:8,sept:8,september:8,okt:9,oktober:9,nov:10,november:10,des:11,desember:11};
+const DEF=()=>({drivers:['Acho','Ari Set','Erwin','Nunung','Amar','Joko','Afif','Arie','Iklil'],params:[
+ {id:'absen',name:'Absen',desc:'100% on time',w:15},{id:'insiden',name:'Insiden',desc:'0% insiden',w:40},
+ {id:'attitude',name:'Attitude',desc:'Penilaian internal bulanan',w:10},{id:'service',name:'Service excellent',desc:'Penilaian user ke driver',w:15},
+ {id:'admin',name:'Administrasi',desc:'Catatan administrasi harian',w:10},{id:'mobil',name:'Perawatan mobil',desc:'Penilaian user ke kendaraan',w:10}],data:{}});
+const KEY=y=>'kpi-driver-'+y;
+function loadY(y){try{const d=JSON.parse(localStorage.getItem(KEY(y)));if(d&&d.drivers&&d.params&&d.data)return d}catch(e){}return DEF()}
+const PID=t=>{t=String(t||'').toLowerCase().trim();return t.startsWith('absen')?'absen':t.startsWith('insiden')?'insiden':t.startsWith('attitude')?'attitude':t.startsWith('service')?'service':t.startsWith('administrasi')?'admin':t.startsWith('perawatan')?'mobil':null};
+const canon=(ds,n)=>ds.drivers.find(d=>d.toLowerCase()===n.toLowerCase())||n;
+function pct(c){ // sel Excel -> angka 0..100, atau null bila kosong/"xx%"
+ if(!c||c.t==='e')return null;
+ if(c.w&&/%/.test(c.w)){const n=parseFloat(String(c.w).replace(',','.'));if(isNaN(n))return null;return typeof c.v==='number'&&Math.abs(c.v*100-n)<.5?+(c.v*100).toFixed(4):n}
+ if(typeof c.v==='number')return c.v;
+ if(typeof c.v==='string'&&/\d/.test(c.v)){const n=parseFloat(c.v.replace('%','').replace(',','.'));return isNaN(n)?null:n}
+ return null}
+function parseMonth(v){if(typeof v==='number'||/^\d+$/.test(String(v).trim())){const n=+v;return n>=1&&n<=12?n-1:null}
+ const s=String(v).toLowerCase().trim().replace(/[^a-z]/g,'');const m=MON[s];return m!=null?m:MON[s.slice(0,3)]??null}
+
+function parseTemplate(wb){
+ for(const sn of wb.SheetNames){
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{raw:false,defval:''});if(!rows.length)continue;
+  const keys=Object.keys(rows[0]),find=n=>keys.find(k=>k.toLowerCase().trim()===n);
+  const kt=find('tahun'),kd=find('driver'),kb=find('bulan');if(!kt||!kd||!kb)continue;
+  const pk=keys.map(k=>[k,PID(k)]).filter(x=>x[1]);const recs=[],issues=[];
+  rows.forEach((r,i)=>{const name=String(r[kd]).trim(),y=+r[kt],m=parseMonth(r[kb]);
+   if(!name&&!r[kt])return;
+   if(!name||!(y>=2000)||m==null){issues.push(`Baris ${i+2}: driver, tahun, atau bulan tidak terbaca dan dilewati.`);return}
+   const vals={};pk.forEach(([k,id])=>{const s=String(r[k]).trim();if(s!==''){const n=parseFloat(s.replace('%','').replace(',','.'));if(!isNaN(n))vals[id]=n}});
+   recs.push({driver:name,year:y,month:m,vals,sheetScore:null})});
+  return{kind:'template',recs,issues,weights:null,yearGuess:null}}
+ return null}
+
+function parseLegacy(wb){
+ const recs=[],issues=[];let yearGuess=null,weights=null;
+ wb.SheetNames.forEach(sn=>{
+  if(/^(master|rekap)$/i.test(sn.trim()))return;
+  const ws=wb.Sheets[sn];if(!ws['!ref'])return;
+  const R=XLSX.utils.decode_range(ws['!ref']),cell=(r,c)=>ws[XLSX.utils.encode_cell({r,c})],txt=(r,c)=>{const x=cell(r,c);return x==null?'':String(x.v??'').trim()};
+  let blocks=0;
+  for(let r=R.s.r;r<=R.e.r;r++){
+   if(txt(r,R.s.c).toLowerCase()!=='parameter')continue;
+   for(let rr=Math.max(0,r-2);rr<r;rr++)for(let c=R.s.c;c<=R.e.c;c++){const t=txt(rr,c),mm=/(20\d\d)/.exec(t);if(mm&&/^(jan|feb|mar|apr|mei|jun|jul|agu|ags|sep|okt|nov|des)/i.test(t))yearGuess=yearGuess||+mm[1]}
+   const hc=[],sc=[];let bc=-1;
+   for(let c=R.s.c;c<=R.e.c;c++){const t=txt(r,c).toLowerCase();if(t==='hasil')hc.push(c);if(t==='score akhir')sc.push(c);if(t==='bobot'&&bc<0)bc=c}
+   const prow=[];for(let rr=r+1;rr<=R.e.r;rr++){const id=PID(txt(rr,R.s.c));if(!id)break;prow.push([rr,id])}
+   if(!weights&&bc>=0){weights={};prow.forEach(([rr,id])=>{const w=pct(cell(rr,bc));if(w!=null)weights[id]=w})}
+   hc.forEach((c,i)=>{const m=blocks*6+i;if(m>11)return;const vals={};let n=0;
+    prow.forEach(([rr,id])=>{const v=pct(cell(rr,c));if(v!=null){vals[id]=v;n++}});
+    if(n)recs.push({driver:sn.trim(),month:m,vals,sheetScore:sc[i]!=null?pct(cell(r+1,sc[i])):null})});
+   blocks++}
+  if(!blocks)issues.push(`Tab "${sn}" dilewati: tidak ditemukan tabel dengan judul kolom "Parameter".`)});
+ return{kind:'legacy',recs,issues,weights,yearGuess}}
+
+function readBook(wb,fileName){
+ const f=parseTemplate(wb)||parseLegacy(wb);
+ const g=/(20\d\d)/.exec(fileName);f.year=f.kind==='legacy'?(f.yearGuess||(g?+g[1]:null)):null;f.name=fileName;return f}
+
+function validate(f){
+ const out=[...f.issues],W=Object.assign({absen:15,insiden:40,attitude:10,service:15,admin:10,mobil:10},f.weights||{});
+ const ws=Object.values(W).reduce((a,b)=>a+b,0);if(f.weights&&Math.abs(ws-100)>.01)out.push(`Total bobot di file = ${ws}%, bukan 100%.`);
+ f.recs.forEach(r=>{const tag=`${r.driver}, ${BLN[r.month]}${r.year?' '+r.year:''}`;let all=true,calc=0;
+  Object.keys(W).forEach(id=>{const v=r.vals[id];if(v==null)all=false;else{if(v<0||v>100)out.push(`${tag}: nilai ${id} = ${v} di luar 0–100.`);calc+=v*W[id]/100}});
+  if(!all)out.push(`${tag}: parameter belum lengkap, skor bulan ini tidak dihitung.`);
+  else if(r.sheetScore!=null&&Math.abs(calc-r.sheetScore)>.05)out.push(`${tag}: skor di file ${r.sheetScore.toFixed(2)}% berbeda dari hitungan ${calc.toFixed(2)}%.`)});
+ return out}
+
+function summary(files){const o={};
+ files.forEach(f=>f.recs.forEach(r=>{const y=r.year||f.year;if(!y)return;const e=o[y]=o[y]||{n:0,over:0,d:new Set(),ds:loadY(y)};
+  e.n++;e.d.add(r.driver.toLowerCase());if(e.ds.data[canon(e.ds,r.driver)+'|'+r.month])e.over++}));return o}
+
+function applyImport(files,mode){
+ const by={};files.forEach(f=>f.recs.forEach(r=>{const y=r.year||f.year;(by[y]=by[y]||[]).push([r,f])}));
+ const out={};
+ Object.keys(by).forEach(y=>{const fresh=mode==='replace'||localStorage.getItem(KEY(y))===null,ds=fresh?DEF():loadY(y);if(fresh)ds.drivers=[];let nd=0;
+  by[y].forEach(([r,f])=>{let n=canon(ds,r.driver);if(!ds.drivers.includes(n)){ds.drivers.push(n);nd++}
+   ds.data[n+'|'+r.month]=r.vals;
+   if(f.weights)ds.params.forEach(p=>{if(f.weights[p.id]!=null)p.w=f.weights[p.id]})});
+  localStorage.setItem(KEY(y),JSON.stringify(ds));out[y]={n:by[y].length,newDrivers:nd}});
+ return out}
+
+/* ===== Tampilan ===== */
+if(typeof window!=='undefined'){
+const $=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let files=[];
+async function add(list){
+ if(typeof XLSX==='undefined'){alert('Pustaka pembaca Excel gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.');return}
+ for(const f of list){try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});files.push(readBook(wb,f.name))}
+  catch(e){files.push({name:f.name,kind:'error',recs:[],issues:['File tidak bisa dibaca. Pastikan formatnya .xlsx, .xls, atau .csv.'],weights:null,year:null})}}
+ draw()}
+function draw(){
+ $('#s2').hidden=$('#s3').hidden=!files.length;if(!files.length)return;
+ $('#files').innerHTML=files.map((f,i)=>{const iss=validate(f),ds=new Set(f.recs.map(r=>r.driver.toLowerCase())),ys=[...new Set(f.recs.map(r=>r.year||f.year).filter(Boolean))].sort();
+  const fmt=f.kind==='template'?'Format template':f.kind==='legacy'?'Format spreadsheet lama':'Tidak terbaca';
+  return `<div class="file"><div class="fh"><b>${esc(f.name)}</b><span class="tag">${fmt}</span></div>
+  ${f.kind==='legacy'?`<label>Tahun penilaian <input type="number" min="2000" max="2100" value="${f.year||''}" data-y="${i}"></label>`:''}
+  <p class="${f.recs.length?'ok':'bad'}">${f.recs.length?`${f.recs.length} penilaian bulanan dari ${ds.size} driver${ys.length?', tahun '+ys.join(', '):''}.`:'Tidak ada data penilaian yang ditemukan.'}${f.kind==='legacy'&&!f.year?' <span class="bad">Isi tahun penilaian.</span>':''}</p>
+  ${iss.length?`<details><summary class="warn">${iss.length} catatan untuk diperiksa</summary><ul>${iss.slice(0,60).map(x=>`<li>${esc(x)}</li>`).join('')}${iss.length>60?`<li>…dan ${iss.length-60} lainnya</li>`:''}</ul></details>`:''}
+  <p><button class="btn alt" type="button" data-rm="${i}">Hapus dari daftar</button></p></div>`}).join('');
+ document.querySelectorAll('[data-y]').forEach(e=>e.onchange=()=>{const f=files[+e.dataset.y];f.year=+e.value||null;f.recs.forEach(r=>r.year=f.year);draw()});
+ document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{files.splice(+b.dataset.rm,1);draw()});
+ const sm=summary(files.map(f=>({...f,recs:f.recs.map(r=>({...r,year:r.year||f.year}))})));
+ const ok=files.length&&files.every(f=>f.recs.length&&(f.kind==='template'||f.year));
+ $('#sum').innerHTML=Object.keys(sm).length?`<table><thead><tr><th>Tahun</th><th>Penilaian</th><th>Driver</th><th>Akan menimpa data yang sudah ada</th></tr></thead><tbody>${Object.keys(sm).sort().map(y=>`<tr><td>${y}</td><td>${sm[y].n}</td><td>${sm[y].d.size}</td><td>${sm[y].over}</td></tr>`).join('')}</tbody></table>`:'<p class="hint">Isi tahun penilaian pada file di atas untuk melihat ringkasan.</p>';
+ $('#go').disabled=!ok}
+$('#pick').onclick=()=>$('#fi').click();
+$('#fi').onchange=e=>{add([...e.target.files]);e.target.value=''};
+const dz=$('#drop');
+['dragover','dragenter'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over')}));
+dz.addEventListener('drop',e=>add([...e.dataTransfer.files]));
+$('#go').onclick=()=>{
+ const mode=document.querySelector('[name=mode]:checked').value;
+ if(mode==='replace'&&!confirm('Semua penilaian pada tahun yang diimpor akan dihapus lalu diganti. Lanjutkan?'))return;
+ try{const r=applyImport(files.map(f=>({...f,recs:f.recs.map(x=>({...x,year:x.year||f.year}))})),mode);
+  $('#res').innerHTML=`<div class="res"><b class="ok">Impor selesai.</b><ul>${Object.keys(r).sort().map(y=>`<li>${y}: ${r[y].n} penilaian${r[y].newDrivers?`, ${r[y].newDrivers} driver baru`:''}. <a href="dashboard.html?y=${y}">Dashboard ${y}</a> · <a href="index.html?y=${y}">Rekap ${y}</a></li>`).join('')}</ul></div>`;
+  files=[];$('#files').innerHTML='';$('#s2').hidden=true;$('#go').disabled=true}
+ catch(e){$('#res').innerHTML='<div class="res bad">Gagal menyimpan ke browser. Pastikan penyimpanan browser tidak diblokir.</div>'}};
+$('#tpl').onclick=()=>{
+ if(typeof XLSX==='undefined')return alert('Pustaka Excel belum termuat.');
+ const h=['Tahun','Driver','Bulan','Absen','Insiden','Attitude','Service excellent','Administrasi','Perawatan mobil'];
+ const wb=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([h,[2025,'Acho','Jan',100,100,82.5,100,70,85],[2025,'Acho','Feb',100,100,80,100,80,80],[2025,'Erwin','Jan',95.24,100,85,100,85,80]]),'Data');
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Petunjuk'],['Satu baris = satu driver dalam satu bulan.'],['Bulan: Jan–Des, nama lengkap, atau angka 1–12.'],['Nilai parameter berupa angka 0–100 (tanpa tanda %).'],['Hapus baris contoh sebelum mengisi data asli.'],['Bobot tiap parameter diambil dari pengaturan tahun tersebut di website.']]),'Petunjuk');
+ XLSX.writeFile(wb,'template-impor-kpi-driver.xlsx')};
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard KPI Driver 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f3ee;--surface:#fff;--ink:#1f2620;--mute:#667064;--line:#d9dccf;--brand:#3f4a3c;--brand-ink:#f2f3ee;--amber:#e0a100;
+--gc:#2e7d4f;--yc:#d9a400;--rc:#b3402e;--na:#ebece6;
+--h:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--b:'Figtree','Segoe UI',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#151a15;--surface:#1e251e;--ink:#e9ece4;--mute:#9aa496;--line:#323c31;--brand:#4d5b49;--gc:#5ec080;--yc:#f0cf68;--rc:#ee8d7b;--na:#232a23}}
+:root[data-theme=dark]{--bg:#151a15;--surface:#1e251e;--ink:#e9ece4;--mute:#9aa496;--line:#323c31;--brand:#4d5b49;--gc:#5ec080;--yc:#f0cf68;--rc:#ee8d7b;--na:#232a23}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--b);padding-top:env(safe-area-inset-top,0px)}
+h1,h2{font-family:var(--h);margin:0;letter-spacing:-.01em}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{background:var(--brand);color:var(--brand-ink)}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:28px 0 0}
+.top h1{font-size:clamp(26px,4vw,40px);line-height:1.05}
+.top p{margin:6px 0 0;opacity:.8}
+.lane{height:6px;margin-top:22px;background:repeating-linear-gradient(90deg,var(--amber) 0 28px,transparent 28px 48px)}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools select,.tools button,.tools a{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:6px 10px;color:inherit;cursor:pointer;text-decoration:none;font-size:14px}
+.tools option{color:#1f2620}
+.sp{height:14px}
+main{padding:28px 0 60px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.stat b{display:block;font:700 30px/1.1 var(--h)}
+.stat span{color:var(--mute);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px;margin-bottom:20px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0}
+.panel h2{font-size:19px;margin-bottom:4px}
+.hint{color:var(--mute);font-size:13px;margin:0 0 12px}
+svg{display:block;width:100%;height:auto}
+svg text{fill:var(--mute);font:12px var(--b)}
+svg text.n{fill:var(--ink);font-size:13px}
+.alert{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.alert small{color:var(--mute);display:block}
+.alert b.r{color:var(--rc)}
+.empty{padding:40px 20px;text-align:center;color:var(--mute)}
+.empty a{color:var(--ink);font-weight:600}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+@media (max-width:420px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <div><h1 id="ttl">Dashboard KPI Driver 2027</h1><p id="upd">Memuat data…</p></div>
+   <div class="tools">
+    <label for="per" style="position:absolute;left:-9999px">Periode</label>
+    <select id="per"></select>
+    <select id="yr" aria-label="Tahun"></select>
+    <a data-nav="index.html" href="index.html">Input &amp; pengelolaan</a>
+    <a data-nav="import.html" href="import.html">Impor data</a>
+    <button id="theme" type="button" aria-label="Ganti tema terang atau gelap">Tema</button>
+   </div>
+  </div>
+  <div class="lane" aria-hidden="true"></div><div class="sp"></div>
+ </div>
+</header>
+<main class="wrap" id="app"></main>
+
+<script>
+const YR=+(new URLSearchParams(location.search).get('y'))||2027;
+const CFG={year:YR,good:95,ok:90,key:'kpi-driver-'+YR};
+const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n==null?'–':n.toFixed(2)+'%';
+const col=s=>s>=CFG.good?'var(--gc)':s>=CFG.ok?'var(--yc)':'var(--rc)';
+let S=null,P='all';
+function load(){try{const d=JSON.parse(localStorage.getItem(CFG.key));if(d&&d.drivers&&d.params&&d.data)return d}catch(e){}return null}
+const rec=(d,m)=>S.data[d+'|'+m];
+function score(d,m){const r=rec(d,m);if(!r)return null;let t=0;for(const p of S.params){if(r[p.id]==null||r[p.id]==='')return null;t+=r[p.id]*p.w/100}return t}
+const ms=()=>P==='all'?[...Array(12).keys()]:[+P];
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const dAvg=d=>mean(ms().map(m=>score(d,m)).filter(x=>x!=null));
+function loss(drivers){ // poin skor yang hilang per parameter
+ return S.params.map(p=>{const v=[];drivers.forEach(d=>ms().forEach(m=>{if(score(d,m)!=null)v.push(+rec(d,m)[p.id])}));const a=mean(v);return{p,a,lost:a==null?null:p.w*(100-a)/100}}).filter(x=>x.a!=null)}
+
+function render(){
+ S=load();
+ const sel=$('#per');
+ sel.innerHTML='<option value="all">Rata-rata tahun berjalan</option>'+BLN.map((b,i)=>`<option value="${i}">${b} ${CFG.year}</option>`).join('');
+ sel.value=P;
+ if(!S||!S.drivers.length||!Object.keys(S.data).length){
+  $('#upd').textContent='Belum ada data penilaian.';
+  $('#app').innerHTML='<div class="panel empty">Belum ada data untuk ditampilkan.<br>Isi penilaian dulu di <a href="index.html?y='+CFG.year+'">halaman input</a>, lalu kembali ke sini.</div>';return}
+ const rows=S.drivers.map(d=>({d,a:dAvg(d)})).filter(r=>r.a!=null).sort((x,y)=>y.a-x.a);
+ const all=S.drivers.length*12,filled=S.drivers.reduce((n,d)=>n+ms().filter(m=>score(d,m)!=null).length,0),tot=S.drivers.length*ms().length;
+ $('#upd').textContent=`${S.drivers.length} driver · ${filled} dari ${tot} penilaian terisi pada periode ini`;
+ if(!rows.length){$('#app').innerHTML='<div class="panel empty">Belum ada penilaian lengkap pada periode ini. Pilih periode lain atau lengkapi di <a href="index.html?y='+CFG.year+'">halaman input</a>.</div>';return}
+ const team=mean(rows.map(r=>r.a)),low=rows.filter(r=>r.a<CFG.ok);
+ const L=loss(rows.map(r=>r.d)).sort((x,y)=>y.lost-x.lost);
+ $('#app').innerHTML=`
+ <div class="stats">
+  <div class="stat"><b>${fmt(team)}</b><span>Rata-rata skor tim (target ${CFG.good}%)</span></div>
+  <div class="stat"><b>${esc(rows[0].d)}</b><span>Tertinggi, ${fmt(rows[0].a)}</span></div>
+  <div class="stat"><b>${esc(rows[rows.length-1].d)}</b><span>Terendah, ${fmt(rows[rows.length-1].a)}</span></div>
+  <div class="stat"><b>${low.length}</b><span>Driver di bawah ${CFG.ok}%</span></div>
+ </div>
+ <div class="grid">
+  <section class="panel"><h2>Peringkat driver</h2><p class="hint">Skor akhir pada periode terpilih. Garis kuning adalah target ${CFG.good}%.</p>${dots(rows)}
+   <div class="legend"><span><i class="dot" style="background:var(--gc)"></i>≥ ${CFG.good}</span><span><i class="dot" style="background:var(--yc)"></i>${CFG.ok}–${CFG.good-.01}</span><span><i class="dot" style="background:var(--rc)"></i>&lt; ${CFG.ok}</span></div></section>
+  <section class="panel"><h2>Tren skor tim</h2><p class="hint">Rata-rata semua driver per bulan.</p>${trend()}</section>
+ </div>
+ <div class="grid">
+  <section class="panel"><h2>Dari mana skor hilang</h2><p class="hint">Poin yang hilang dari skor maksimum 100, per parameter (bobot × selisih dari 100%).</p>${lossBars(L)}</section>
+  <section class="panel"><h2>Perlu perhatian</h2><p class="hint">Driver di bawah ${CFG.ok}% beserta parameter yang paling menurunkan skornya.</p>${watch(low)}</section>
+ </div>`;
+}
+
+function dots(rows){
+ const W=560,rh=30,T=8,Lm=92,R=20,H=T+rows.length*rh+26,lo=80,hi=100,x=v=>Lm+(Math.min(hi,Math.max(lo,v))-lo)/(hi-lo)*(W-Lm-R);
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Peringkat skor driver">`;
+ [80,85,90,95,100].forEach(v=>s+=`<line x1="${x(v)}" x2="${x(v)}" y1="${T}" y2="${H-22}" stroke="${v===CFG.good?'var(--amber)':'var(--line)'}" ${v===CFG.good?'stroke-width="2" stroke-dasharray="6 4"':''}/><text x="${x(v)}" y="${H-6}" text-anchor="middle">${v}</text>`);
+ rows.forEach((r,i)=>{const y=T+i*rh+rh/2;s+=`<text class="n" x="${Lm-10}" y="${y+4}" text-anchor="end">${esc(r.d)}</text><line x1="${x(lo)}" x2="${x(r.a)}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="2"/><circle cx="${x(r.a)}" cy="${y}" r="7" fill="${col(r.a)}"><title>${esc(r.d)}: ${fmt(r.a)}</title></circle><text x="${Math.min(x(r.a)+12,W-46)}" y="${y+4}" ${x(r.a)+12>W-46?'text-anchor="end" dx="-22"':''}>${r.a.toFixed(1)}</text>`});
+ return s+'</svg>';
+}
+
+function trend(){
+ const v=BLN.map((_,m)=>mean(S.drivers.map(d=>score(d,m)).filter(x=>x!=null)));
+ if(v.every(x=>x==null))return'<div class="empty">Belum ada data bulanan.</div>';
+ const W=560,H=230,L=36,B=26,T=14,lo=80,hi=100,xs=m=>L+m*((W-L-14)/11),ys=n=>T+(hi-Math.min(hi,Math.max(lo,n)))/(hi-lo)*(H-T-B);
+ let path='';v.forEach((n,m)=>{if(n!=null)path+=(path?'L':'M')+xs(m)+' '+ys(n)});
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tren skor rata-rata tim per bulan">`+
+  [80,85,90,95,100].map(n=>`<line x1="${L}" x2="${W-8}" y1="${ys(n)}" y2="${ys(n)}" stroke="${n===CFG.good?'var(--amber)':'var(--line)'}" ${n===CFG.good?'stroke-dasharray="6 4"':''}/><text x="${L-6}" y="${ys(n)+4}" text-anchor="end">${n}</text>`).join('')+
+  BLN.map((b,m)=>`<text x="${xs(m)}" y="${H-6}" text-anchor="middle">${b}</text>`).join('')+
+  `<path d="${path}" fill="none" stroke="var(--brand)" stroke-width="2.5"/>`+
+  v.map((n,m)=>n==null?'':`<circle cx="${xs(m)}" cy="${ys(n)}" r="4.5" fill="${col(n)}"><title>${BLN[m]}: ${fmt(n)}</title></circle>`).join('')+'</svg>';
+}
+
+function lossBars(L){
+ const mx=Math.max(...L.map(l=>l.lost),.01),W=560,rh=38,H=L.length*rh+4,Lm=130;
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Poin skor yang hilang per parameter">`+L.map((l,i)=>{const y=i*rh+rh/2+2,w=l.lost/mx*(W-Lm-70);
+  return `<text class="n" x="${Lm-10}" y="${y+4}" text-anchor="end">${esc(l.p.name)}</text><rect x="${Lm}" y="${y-9}" width="${Math.max(w,2)}" height="18" rx="3" fill="${l.lost<.5?'var(--gc)':l.lost<1.5?'var(--yc)':'var(--rc)'}"/><text x="${Lm+Math.max(w,2)+8}" y="${y+4}">−${l.lost.toFixed(2)} poin · rata-rata ${l.a.toFixed(1)}%</text>`}).join('')+'</svg>';
+}
+
+function watch(low){
+ if(!low.length)return`<div class="empty">Semua driver berada di atas ${CFG.ok}% pada periode ini.</div>`;
+ return low.map(r=>{const L=loss([r.d]).sort((x,y)=>y.lost-x.lost)[0];
+  return`<div class="alert"><div><b>${esc(r.d)}</b><small>${L?`Paling menurun: ${esc(L.p.name)} (−${L.lost.toFixed(2)} poin)`:''}</small></div><b class="r">${fmt(r.a)}</b></div>`}).join('');
+}
+
+$('#per').onchange=e=>{P=e.target.value;render()};
+$('#theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark'};
+addEventListener('storage',e=>{if(e.key===CFG.key)render()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+function yearUI(){const ys=new Set([2024,2025,2026,2027,CFG.year]);
+ try{Object.keys(localStorage).forEach(k=>{const m=/^kpi-driver-(\d{4})$/.exec(k);if(m)ys.add(+m[1])})}catch(e){}
+ const s=$('#yr');s.innerHTML=[...ys].sort().map(y=>`<option ${y===CFG.year?'selected':''}>${y}</option>`).join('');
+ s.onchange=()=>{location.search='?y='+s.value};
+ $('#ttl').textContent=$('#ttl').textContent.replace('2027',CFG.year);document.title=document.title.replace('2027',CFG.year);
+ document.querySelectorAll('a[data-nav]').forEach(a=>a.href=a.dataset.nav+'?y='+CFG.year)}
+yearUI();
+render();
+</script>
+</body>
+</html>
