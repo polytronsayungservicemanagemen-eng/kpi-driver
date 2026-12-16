@@ -93,7 +93,7 @@ const PID=t=>{t=String(t||'').toLowerCase().trim();return t.startsWith('absen')?
 const canon=(ds,n)=>ds.drivers.find(d=>d.toLowerCase()===n.toLowerCase())||n;
 function pct(c){ // sel Excel -> angka 0..100, atau null bila kosong/"xx%"
  if(!c||c.t==='e')return null;
- if(c.w&&/%/.test(c.w)){const n=parseFloat(String(c.w).replace(',','.'));if(isNaN(n))return null;return typeof c.v==='number'&&Math.abs(c.v*100-n)<.5?+(c.v*100).toFixed(4):n}
+ if(c.w&&/%/.test(c.w)){const n=parseFloat(String(c.w).replace(',','.'));if(isNaN(n))return null;return typeof c.v==='number'&&Math.abs(c.v*100-n)<.5?c.v*100:n}
  if(typeof c.v==='number')return c.v;
  if(typeof c.v==='string'&&/\d/.test(c.v)){const n=parseFloat(c.v.replace('%','').replace(',','.'));return isNaN(n)?null:n}
  return null}

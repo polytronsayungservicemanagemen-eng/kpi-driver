@@ -7,12 +7,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 <style>
 :root{--bg:#f2f3ee;--surface:#fff;--ink:#1f2620;--mute:#667064;--line:#d9dccf;--brand:#3f4a3c;--brand-ink:#f2f3ee;--amber:#e0a100;
---gc:#2e7d4f;--yc:#d9a400;--rc:#b3402e;--na:#ebece6;
+--gc:#2e7d4f;--yc:#d9a400;--rc:#b3402e;--na:#ebece6;--g:#d6ecd9;--gt:#1f5e33;--y:#fbefc2;--yt:#7a5a00;--r:#f6d4cd;--rt:#8f2a1a;--nat:#8a9186;
 --h:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--b:'Figtree','Segoe UI',system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#151a15;--surface:#1e251e;--ink:#e9ece4;--mute:#9aa496;--line:#323c31;--brand:#4d5b49;--gc:#5ec080;--yc:#f0cf68;--rc:#ee8d7b;--na:#232a23}}
-:root[data-theme=dark]{--bg:#151a15;--surface:#1e251e;--ink:#e9ece4;--mute:#9aa496;--line:#323c31;--brand:#4d5b49;--gc:#5ec080;--yc:#f0cf68;--rc:#ee8d7b;--na:#232a23}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#151a15;--surface:#1e251e;--ink:#e9ece4;--mute:#9aa496;--line:#323c31;--brand:#4d5b49;--gc:#5ec080;--yc:#f0cf68;--rc:#ee8d7b;--na:#232a23;--g:#1d3b25;--gt:#9fd9b0;--y:#40350f;--yt:#f0cf68;--r:#4a211b;--rt:#f1a698;--nat:#7c867a}}
+:root[data-theme=dark]{--bg:#151a15;--surface:#1e251e;--ink:#e9ece4;--mute:#9aa496;--line:#323c31;--brand:#4d5b49;--gc:#5ec080;--yc:#f0cf68;--rc:#ee8d7b;--na:#232a23;--g:#1d3b25;--gt:#9fd9b0;--y:#40350f;--yt:#f0cf68;--r:#4a211b;--rt:#f1a698;--nat:#7c867a}
 *{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--b);padding-top:env(safe-area-inset-top,0px)}
 h1,h2{font-family:var(--h);margin:0;letter-spacing:-.01em}
@@ -47,6 +49,27 @@ svg text.n{fill:var(--ink);font-size:13px}
 .empty a{color:var(--ink);font-weight:600}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+nav{display:flex;gap:4px;overflow-x:auto;padding-top:8px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:inherit;opacity:.75;padding:10px 14px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{opacity:1;border-color:var(--amber);font-weight:600}
+.btn{background:var(--brand);color:var(--brand-ink);border:0;border-radius:6px;padding:10px 16px;cursor:pointer;font-weight:600}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--line)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.vh{position:absolute;left:-9999px}
+.up{color:var(--gc);font-weight:600}.down{color:var(--rc);font-weight:600}
+td small,.mute{display:block;color:var(--mute);font-size:11px}
+.yl{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;text-align:center;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{font-weight:600;font-size:13px;color:var(--mute)}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:var(--surface)}
+tr.row{cursor:pointer}tr.row:hover td{background:var(--na)}
+.chip{display:inline-block;min-width:54px;padding:3px 6px;border-radius:5px;font-size:13px;font-weight:500}
+.chip.g{background:var(--g);color:var(--gt)}.chip.y{background:var(--y);color:var(--yt)}.chip.r{background:var(--r);color:var(--rt)}.chip.na{background:var(--na);color:var(--nat)}
+.rank{color:var(--mute);font-size:13px;margin-right:8px}
+.sel{padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);min-width:200px}
+.panel+.panel{margin-top:20px}.grid+.panel,.panel+.grid{margin-top:20px}
 @media (max-width:420px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -64,7 +87,8 @@ svg text.n{fill:var(--ink);font-size:13px}
     <button id="theme" type="button" aria-label="Ganti tema terang atau gelap">Tema</button>
    </div>
   </div>
-  <div class="lane" aria-hidden="true"></div><div class="sp"></div>
+  <div class="lane" aria-hidden="true"></div>
+  <nav role="tablist" aria-label="Tampilan dashboard"><button role="tab" data-v="year" id="tb-year">Dashboard</button><button role="tab" data-v="cmp">Perbandingan antar tahun</button></nav>
  </div>
 </header>
 <main class="wrap" id="app"></main>
@@ -75,23 +99,32 @@ const CFG={year:YR,good:95,ok:90,key:'kpi-driver-'+YR};
 const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=n=>n==null?'–':n.toFixed(2)+'%';
+const r2=n=>(Math.round((n+1e-9)*100)/100).toFixed(2);
+const fmt=n=>n==null?'–':r2(n)+'%';
+const cls=s=>s==null?'na':s>=CFG.good?'g':s>=CFG.ok?'y':'r';
+const chip=s=>`<span class="chip ${cls(s)}">${s==null?'–':r2(s)}</span>`;
 const col=s=>s>=CFG.good?'var(--gc)':s>=CFG.ok?'var(--yc)':'var(--rc)';
-let S=null,P='all';
+let S=null,P='all',sel=null,V='year';
 function load(){try{const d=JSON.parse(localStorage.getItem(CFG.key));if(d&&d.drivers&&d.params&&d.data)return d}catch(e){}return null}
 const rec=(d,m)=>S.data[d+'|'+m];
-function score(d,m){const r=rec(d,m);if(!r)return null;let t=0;for(const p of S.params){if(r[p.id]==null||r[p.id]==='')return null;t+=r[p.id]*p.w/100}return t}
+function scoreIn(ds,d,m){const r=ds.data[d+'|'+m];if(!r)return null;let t=0;for(const p of ds.params){if(r[p.id]==null||r[p.id]==='')return null;t+=r[p.id]*p.w/100}return t}
+function score(d,m){return scoreIn(S,d,m)}
+const YM=[...Array(12).keys()];
+const yAvg=d=>mean(YM.map(m=>score(d,m)).filter(x=>x!=null));
 const ms=()=>P==='all'?[...Array(12).keys()]:[+P];
 const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 const dAvg=d=>mean(ms().map(m=>score(d,m)).filter(x=>x!=null));
-function loss(drivers){ // poin skor yang hilang per parameter
- return S.params.map(p=>{const v=[];drivers.forEach(d=>ms().forEach(m=>{if(score(d,m)!=null)v.push(+rec(d,m)[p.id])}));const a=mean(v);return{p,a,lost:a==null?null:p.w*(100-a)/100}}).filter(x=>x.a!=null)}
+function loss(drivers,ml){ml=ml||ms(); // poin skor yang hilang per parameter
+ return S.params.map(p=>{const v=[];drivers.forEach(d=>ml.forEach(m=>{if(score(d,m)!=null)v.push(+rec(d,m)[p.id])}));const a=mean(v);return{p,a,lost:a==null?null:p.w*(100-a)/100}}).filter(x=>x.a!=null)}
 
 function render(){
  S=load();
- const sel=$('#per');
- sel.innerHTML='<option value="all">Rata-rata tahun berjalan</option>'+BLN.map((b,i)=>`<option value="${i}">${b} ${CFG.year}</option>`).join('');
- sel.value=P;
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===V));
+ $('#per').hidden=V==='cmp';
+ if(V==='cmp'){renderCmp();return}
+ const pe=$('#per');
+ pe.innerHTML='<option value="all">Rata-rata tahun berjalan</option>'+BLN.map((b,i)=>`<option value="${i}">${b} ${CFG.year}</option>`).join('');
+ pe.value=P;
  if(!S||!S.drivers.length||!Object.keys(S.data).length){
   $('#upd').textContent='Belum ada data penilaian.';
   $('#app').innerHTML='<div class="panel empty">Belum ada data untuk ditampilkan.<br>Isi penilaian dulu di <a href="index.html?y='+CFG.year+'">halaman input</a>, lalu kembali ke sini.</div>';return}
@@ -102,12 +135,14 @@ function render(){
  const team=mean(rows.map(r=>r.a)),low=rows.filter(r=>r.a<CFG.ok);
  const L=loss(rows.map(r=>r.d)).sort((x,y)=>y.lost-x.lost);
  $('#app').innerHTML=`
+ ${pdfPanel()}
  <div class="stats">
   <div class="stat"><b>${fmt(team)}</b><span>Rata-rata skor tim (target ${CFG.good}%)</span></div>
   <div class="stat"><b>${esc(rows[0].d)}</b><span>Tertinggi, ${fmt(rows[0].a)}</span></div>
   <div class="stat"><b>${esc(rows[rows.length-1].d)}</b><span>Terendah, ${fmt(rows[rows.length-1].a)}</span></div>
   <div class="stat"><b>${low.length}</b><span>Driver di bawah ${CFG.ok}%</span></div>
  </div>
+ ${rekap()}
  <div class="grid">
   <section class="panel"><h2>Peringkat driver</h2><p class="hint">Skor akhir pada periode terpilih. Garis kuning adalah target ${CFG.good}%.</p>${dots(rows)}
    <div class="legend"><span><i class="dot" style="background:var(--gc)"></i>≥ ${CFG.good}</span><span><i class="dot" style="background:var(--yc)"></i>${CFG.ok}–${CFG.good-.01}</span><span><i class="dot" style="background:var(--rc)"></i>&lt; ${CFG.ok}</span></div></section>
@@ -116,8 +151,39 @@ function render(){
  <div class="grid">
   <section class="panel"><h2>Dari mana skor hilang</h2><p class="hint">Poin yang hilang dari skor maksimum 100, per parameter (bobot × selisih dari 100%).</p>${lossBars(L)}</section>
   <section class="panel"><h2>Perlu perhatian</h2><p class="hint">Driver di bawah ${CFG.ok}% beserta parameter yang paling menurunkan skornya.</p>${watch(low)}</section>
- </div>`;
+ </div>
+ <section class="panel" id="det"></section>`;
+ document.querySelectorAll('tr.row').forEach(r=>r.onclick=()=>{sel=r.dataset.d;detail();$('#det').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+ detail();bindPdf();
 }
+
+function rekap(){
+ const ym=[...Array(12).keys()],rows=S.drivers.map(d=>({d,a:mean(ym.map(m=>score(d,m)).filter(x=>x!=null))})).sort((x,y)=>(y.a??-1)-(x.a??-1));
+ return `<section class="panel"><h2>Rekap skor akhir ${CFG.year}</h2><p class="hint">Skor tiap bulan dan rata-rata setahun (tidak terpengaruh pilihan periode). Klik nama driver untuk melihat rinciannya di bagian bawah.</p>
+  <div class="scroll"><table><thead><tr><th>Driver</th>${BLN.map(b=>`<th>${b}</th>`).join('')}<th>Rata-rata</th></tr></thead><tbody>
+  ${rows.map((r,i)=>`<tr class="row" data-d="${esc(r.d)}"><td><span class="rank">${i+1}</span>${esc(r.d)}</td>${ym.map(m=>`<td>${chip(score(r.d,m))}</td>`).join('')}<td><b>${chip(r.a)}</b></td></tr>`).join('')}
+  </tbody></table></div>
+  <div class="legend"><span><i class="dot" style="background:var(--gc)"></i>≥ ${CFG.good} sangat baik</span><span><i class="dot" style="background:var(--yc)"></i>${CFG.ok}–${CFG.good-.01} baik</span><span><i class="dot" style="background:var(--rc)"></i>&lt; ${CFG.ok} perlu pembinaan</span><span><i class="dot" style="background:var(--mute)"></i>– belum diisi</span></div></section>`}
+
+function detail(){
+ const box=$('#det');if(!box)return;
+ if(!S.drivers.includes(sel))sel=S.drivers[0];
+ const sc=BLN.map((_,m)=>score(sel,m)),ya=mean(sc.filter(x=>x!=null));
+ const W=640,H=210,L=40,B=26,T=14,lo=80,hi=100,xs=m=>L+m*((W-L-14)/11),ys=v=>T+(hi-Math.min(hi,Math.max(lo,v)))/(hi-lo)*(H-T-B);
+ let path='';sc.forEach((v,m)=>{if(v!=null)path+=(path?'L':'M')+xs(m)+' '+ys(v)});
+ box.innerHTML=`<h2>Detail driver</h2><p class="hint">Rincian per parameter sepanjang ${CFG.year}.</p>
+  <label for="ds" style="position:absolute;left:-9999px">Driver</label><select class="sel" id="ds">${S.drivers.map(x=>`<option ${x===sel?'selected':''}>${esc(x)}</option>`).join('')}</select>
+  <p class="hint" style="margin:12px 0 4px">Rata-rata setahun: <b>${fmt(ya)}</b>. Garis putus-putus kuning adalah target ${CFG.good}%.</p>
+  <div class="scroll"><svg viewBox="0 0 ${W} ${H}" style="min-width:420px" role="img" aria-label="Grafik skor bulanan ${esc(sel)}">
+  ${[80,85,90,95,100].map(v=>`<line x1="${L}" x2="${W-8}" y1="${ys(v)}" y2="${ys(v)}" stroke="${v===CFG.good?'var(--amber)':'var(--line)'}" ${v===CFG.good?'stroke-dasharray="6 5"':''}/><text x="${L-6}" y="${ys(v)+4}" text-anchor="end">${v}</text>`).join('')}
+  ${BLN.map((b,m)=>`<text x="${xs(m)}" y="${H-6}" text-anchor="middle">${b}</text>`).join('')}
+  ${path?`<path d="${path}" fill="none" stroke="var(--brand)" stroke-width="2.5"/>`:''}
+  ${sc.map((v,m)=>v==null?'':`<circle cx="${xs(m)}" cy="${ys(v)}" r="4.5" fill="${col(v)}"><title>${BLN[m]}: ${fmt(v)}</title></circle>`).join('')}
+  </svg></div>
+  <div class="scroll" style="margin-top:14px"><table><thead><tr><th>Parameter (bobot)</th>${BLN.map(b=>`<th>${b}</th>`).join('')}</tr></thead><tbody>
+  ${S.params.map(p=>`<tr><td>${esc(p.name)} (${p.w}%)</td>${BLN.map((_,m)=>{const r=rec(sel,m),v=r&&r[p.id];return `<td>${v==null?'–':(+v).toFixed(2)}</td>`}).join('')}</tr>`).join('')}
+  <tr><td><b>Skor akhir</b></td>${sc.map(v=>`<td>${chip(v)}</td>`).join('')}</tr></tbody></table></div>`;
+ $('#ds').onchange=e=>{sel=e.target.value;detail()}}
 
 function dots(rows){
  const W=560,rh=30,T=8,Lm=92,R=20,H=T+rows.length*rh+26,lo=80,hi=100,x=v=>Lm+(Math.min(hi,Math.max(lo,v))-lo)/(hi-lo)*(W-Lm-R);
@@ -151,11 +217,196 @@ function watch(low){
   return`<div class="alert"><div><b>${esc(r.d)}</b><small>${L?`Paling menurun: ${esc(L.p.name)} (−${L.lost.toFixed(2)} poin)`:''}</small></div><b class="r">${fmt(r.a)}</b></div>`}).join('');
 }
 
+
+/* ===================== Perbandingan antar tahun ===================== */
+const loadYear=y=>{try{const x=JSON.parse(localStorage.getItem('kpi-driver-'+y));return x&&x.drivers&&x.params&&x.data?x:null}catch(e){return null}};
+function yearsWithData(){
+ const ks=[];try{Object.keys(localStorage).forEach(k=>{const m=/^kpi-driver-(\d{4})$/.exec(k);if(m)ks.push(+m[1])})}catch(e){}
+ return ks.sort().map(y=>{const ds=loadYear(y);if(!ds)return null;const per={};
+  ds.drivers.forEach(n=>{const a=YM.map(m=>scoreIn(ds,n,m)).filter(x=>x!=null);if(a.length)per[n]={a:mean(a),n:a.length}});
+  const k=Object.keys(per);if(!k.length)return null;
+  return{y,per,team:mean(k.map(x=>per[x].a)),w:ds.params.map(p=>p.name+' '+p.w+'%').join(', ')}}).filter(Boolean)}
+function cmpData(ys){
+ const names=[...new Set(ys.flatMap(a=>Object.keys(a.per)))];
+ const rows=names.map(n=>{const v=ys.map(a=>a.per[n]||null),idx=v.map((x,i)=>x?i:-1).filter(i=>i>=0);
+  const dl=idx.length>=2?{v:v[idx[idx.length-1]].a-v[idx[idx.length-2]].a,from:ys[idx[idx.length-2]].y,to:ys[idx[idx.length-1]].y}:null;
+  return{n,v,o:mean(v.filter(Boolean).map(x=>x.a)),dl}}).sort((x,y)=>y.o-x.o);
+ const L=ys[ys.length-1],B=ys.length>1?ys[ys.length-2]:null;
+ return{ys,rows,td:B?{v:L.team-B.team,from:B.y,to:L.y}:null,best:ys.reduce((m,a)=>a.team>m.team?a:m,ys[0]),
+  wdiff:new Set(ys.map(a=>a.w)).size>1}}
+const sgn=v=>(v>=0?'+':'-')+r2(Math.abs(v));
+const dcell=dl=>dl?`<span class="${dl.v>=0?'up':'down'}">${sgn(dl.v)}</span><small>${dl.from} ke ${dl.to}</small>`:'–';
+
+let CMP=null;
+function renderCmp(){
+ const ys=yearsWithData();
+ if(!ys.length){$('#upd').textContent='Belum ada data tahun mana pun.';
+  $('#app').innerHTML='<div class="panel empty">Belum ada data untuk dibandingkan.<br><a href="import.html?y='+CFG.year+'">Impor data</a> atau isi penilaian dulu di <a href="index.html?y='+CFG.year+'">halaman input</a>.</div>';return}
+ const c=CMP=cmpData(ys),L=ys[ys.length-1];
+ $('#upd').textContent=`Membandingkan ${ys.length} tahun: ${ys.map(a=>a.y).join(', ')}`;
+ $('#app').innerHTML=`
+ <section class="panel"><h2>Unduh PDF perbandingan</h2><p class="hint">Memuat grafik rata-rata tim per tahun dan tabel skor tiap driver.</p>
+  <div class="acts"><button class="btn" id="pdf-cmp" type="button">Unduh PDF perbandingan antar tahun</button></div></section>
+ <div class="stats">
+  <div class="stat"><b>${fmt(L.team)}</b><span>Rata-rata tim ${L.y} (tahun terbaru)</span></div>
+  <div class="stat"><b>${c.td?`<span class="${c.td.v>=0?'up':'down'}">${sgn(c.td.v)}</span>`:'–'}</b><span>${c.td?`Poin dibanding ${c.td.from}`:'Belum ada tahun pembanding'}</span></div>
+  <div class="stat"><b>${c.best.y}</b><span>Tahun dengan rata-rata tertinggi (${fmt(c.best.team)})</span></div>
+  <div class="stat"><b>${ys.length}</b><span>Tahun dibandingkan</span></div>
+ </div>
+ <section class="panel"><h2>Rata-rata tim per tahun</h2><p class="hint">Rata-rata skor akhir semua driver. Garis putus-putus kuning adalah target ${CFG.good}%.</p>${yearChart(ys)}</section>
+ <section class="panel" style="margin-top:20px"><h2>Skor rata-rata tiap driver per tahun</h2>
+  <p class="hint">Rata-rata dari bulan yang terisi pada tahun itu. Angka kecil di bawah skor adalah jumlah bulan yang terisi.</p>
+  <div class="scroll"><table><thead><tr><th>Driver</th>${ys.map(a=>`<th>${a.y}</th>`).join('')}<th>Perubahan</th></tr></thead><tbody>
+  ${c.rows.map(r=>`<tr><td>${esc(r.n)}</td>${r.v.map(x=>`<td>${x?chip(x.a)+`<small>${x.n} bln</small>`:chip(null)}</td>`).join('')}<td>${dcell(r.dl)}</td></tr>`).join('')}
+  <tr><td><b>Rata-rata tim</b></td>${ys.map(a=>`<td><b>${chip(a.team)}</b></td>`).join('')}<td>${dcell(c.td)}</td></tr>
+  </tbody></table></div>
+  <div class="legend"><span><i class="dot" style="background:var(--gc)"></i>≥ ${CFG.good} sangat baik</span><span><i class="dot" style="background:var(--yc)"></i>${CFG.ok}–${CFG.good-.01} baik</span><span><i class="dot" style="background:var(--rc)"></i>&lt; ${CFG.ok} perlu pembinaan</span></div>
+  ${c.wdiff?`<p class="hint" style="margin-top:10px">Catatan: bobot parameter berbeda antar tahun, jadi skor antar tahun tidak sepenuhnya sebanding.${ys.map(a=>`<br>${a.y}: ${esc(a.w)}`).join('')}</p>`:''}
+ </section>`;
+ $('#pdf-cmp').onclick=pdfCmp;
+}
+function yearChart(ys){
+ const W=560,H=230,L=40,R=30,B=28,T=22,lo=80,hi=100,n=ys.length,xs=i=>n===1?(L+W-R)/2:L+i*((W-L-R)/(n-1)),yy=v=>T+(hi-Math.min(hi,Math.max(lo,v)))/(hi-lo)*(H-T-B);
+ const path=ys.map((a,i)=>(i?'L':'M')+xs(i)+' '+yy(a.team)).join('');
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Rata-rata tim per tahun">`+
+  [80,85,90,95,100].map(v=>`<line x1="${L}" x2="${W-8}" y1="${yy(v)}" y2="${yy(v)}" stroke="${v===CFG.good?'var(--amber)':'var(--line)'}" ${v===CFG.good?'stroke-dasharray="6 4"':''}/><text x="${L-6}" y="${yy(v)+4}" text-anchor="end">${v}</text>`).join('')+
+  `<path d="${path}" fill="none" stroke="var(--brand)" stroke-width="2.5"/>`+
+  ys.map((a,i)=>`<circle cx="${xs(i)}" cy="${yy(a.team)}" r="5.5" fill="${col(a.team)}"><title>${a.y}: ${fmt(a.team)}</title></circle><text class="n" x="${xs(i)}" y="${yy(a.team)-11}" text-anchor="middle">${r2(a.team)}</text><text x="${xs(i)}" y="${H-8}" text-anchor="middle">${a.y}</text>`).join('')+'</svg>'}
+
+/* ===================== PDF ===================== */
+const PC={g:[[214,236,217],[31,94,51]],y:[[251,239,194],[122,90,0]],r:[[246,212,205],[143,42,26]],n:[[235,236,230],[138,145,134]]};
+const tint=v=>v==null?PC.n:v>=CFG.good?PC.g:v>=CFG.ok?PC.y:PC.r;
+const p2=n=>n==null?'-':r2(n);
+const fname=t=>t.replace(/[^\w-]+/g,'_');
+function pdfDoc(){
+ if(!(window.jspdf&&window.jspdf.jsPDF)){alert('Pustaka PDF gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.');return null}
+ const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});
+ if(!doc.autoTable){alert('Pustaka tabel PDF gagal dimuat. Muat ulang halaman.');return null}
+ return doc}
+function pHead(doc,title,sub){
+ doc.setFillColor(63,74,60);doc.rect(0,0,297,18,'F');doc.setTextColor(242,243,238);
+ doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(title,14,10.5);
+ doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text(sub,14,15.2);
+ doc.setFillColor(224,161,0);doc.rect(0,18,297,1.2,'F');doc.setTextColor(31,38,32)}
+function pFinish(doc,name){
+ const n=doc.getNumberOfPages(),dt=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+ for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(7.5);doc.setTextColor(120);doc.setFont('helvetica','normal');
+  doc.text('Dicetak '+dt+'  |  Skor: sangat baik >= '+CFG.good+', baik '+CFG.ok+'-'+(CFG.good-.01)+', perlu pembinaan < '+CFG.ok,14,204);
+  doc.text('Halaman '+i+' dari '+n,283,204,{align:'right'})}
+ doc.save(name)}
+function pBox(doc,x,y,w,label,val){
+ doc.setDrawColor(217,220,207);doc.setLineWidth(.3);doc.roundedRect(x,y,w,17,1.5,1.5,'S');
+ doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(31,38,32);doc.text(String(val),x+3,y+8);
+ doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(102,112,100);doc.text(label,x+3,y+13.5)}
+function pH2(doc,t,x,y){doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(31,38,32);doc.text(t,x,y);doc.setFont('helvetica','normal')}
+function pLine(doc,x,y,w,h,labels,vals,showVal){
+ const lo=80,hi=100,L=x+9,R=x+w-4,T=y+3,B=y+h-7,n=labels.length,
+  xv=i=>n===1?(L+R)/2:L+6+i*((R-L-12)/(n-1)),yv=v=>T+(hi-Math.min(hi,Math.max(lo,v)))/(hi-lo)*(B-T);
+ doc.setFontSize(7);doc.setLineWidth(.2);
+ [80,85,90,95,100].forEach(v=>{doc.setDrawColor(v===CFG.good?224:217,v===CFG.good?161:220,v===CFG.good?0:207);
+  if(v===CFG.good)doc.setLineDashPattern([1.5,1.2],0);doc.line(L,yv(v),R,yv(v));doc.setLineDashPattern([],0);
+  doc.setTextColor(120);doc.text(String(v),L-2,yv(v)+1,{align:'right'})});
+ labels.forEach((t,i)=>{doc.setTextColor(120);doc.text(String(t),xv(i),B+4.5,{align:'center'})});
+ let prev=null;doc.setDrawColor(63,74,60);doc.setLineWidth(.6);
+ vals.forEach((v,i)=>{if(v==null)return;const p=[xv(i),yv(v)];if(prev)doc.line(prev[0],prev[1],p[0],p[1]);prev=p});
+ vals.forEach((v,i)=>{if(v==null)return;const t=tint(v)[1];doc.setFillColor(t[0],t[1],t[2]);doc.setDrawColor(255,255,255);doc.setLineWidth(.3);doc.circle(xv(i),yv(v),1.3,'FD');
+  if(showVal){doc.setTextColor(31,38,32);doc.setFontSize(8);doc.text(r2(v),xv(i),yv(v)-2.6,{align:'center'})}})}
+function pTable(doc,head,rows,nums,y,o){o=o||{};
+ doc.autoTable({startY:y,head:[head],body:rows,theme:'grid',margin:{left:14,right:14},
+  styles:{fontSize:o.fs||8,cellPadding:o.pad||1.7,halign:'center',valign:'middle',lineColor:[217,220,207],lineWidth:.1,textColor:[31,38,32]},
+  headStyles:{fillColor:[63,74,60],textColor:[242,243,238],fontStyle:'bold'},
+  columnStyles:{0:{halign:'left',fontStyle:'bold',cellWidth:o.c0||36}},
+  didParseCell:x=>{if(x.section!=='body')return;const v=(nums[x.row.index]||[])[x.column.index];
+   if(v!==undefined){const t=tint(v);x.cell.styles.fillColor=t[0];x.cell.styles.textColor=t[1]}
+   if(o.delta&&x.column.index===head.length-1){const t=String(x.cell.raw);if(t.length>1&&t[0]==='+')x.cell.styles.textColor=[31,94,51];else if(t.length>1&&t[0]==='-')x.cell.styles.textColor=[143,42,26]}
+   if(o.boldLast&&x.row.index===rows.length-1)x.cell.styles.fontStyle='bold'}});
+ return doc.lastAutoTable.finalY}
+
+function pdfPanel(){
+ return `<section class="panel"><h2>Unduh laporan PDF</h2><p class="hint">Laporan memuat seluruh tahun ${CFG.year} dan tidak terpengaruh pilihan periode di atas.</p>
+  <div class="acts"><button class="btn" id="pdf-all" type="button">Laporan menyeluruh</button>
+  <label class="vh" for="pd">Driver untuk laporan perorangan</label><select class="sel" id="pd">${S.drivers.map(x=>`<option ${x===sel?'selected':''}>${esc(x)}</option>`).join('')}</select>
+  <button class="btn alt" id="pdf-one" type="button">KPI driver terpilih</button>
+  <button class="btn alt" id="pdf-each" type="button">KPI semua driver (1 file)</button></div></section>`}
+function bindPdf(){
+ $('#pdf-all').onclick=pdfAll;
+ $('#pdf-one').onclick=()=>{const doc=pdfDoc();if(!doc)return;const n=$('#pd').value;pdfDriver(doc,n,true);pFinish(doc,`KPI-Driver-${CFG.year}-${fname(n)}.pdf`)};
+ $('#pdf-each').onclick=()=>{const doc=pdfDoc();if(!doc)return;S.drivers.forEach((n,i)=>pdfDriver(doc,n,i===0));pFinish(doc,`KPI-Driver-${CFG.year}-semua-driver.pdf`)}}
+
+function pdfAll(){
+ const doc=pdfDoc();if(!doc)return;
+ const rows=S.drivers.map(n=>({n,a:yAvg(n),k:YM.filter(m=>score(n,m)!=null).length})).sort((x,y)=>(y.a??-1)-(x.a??-1)),done=rows.filter(r=>r.a!=null);
+ pHead(doc,'Laporan KPI Driver '+CFG.year,'Rekap menyeluruh seluruh driver');
+ const team=mean(done.map(r=>r.a)),low=done.filter(r=>r.a<CFG.ok),filled=rows.reduce((s,r)=>s+r.k,0);
+ pBox(doc,14,24,64,'Rata-rata skor tim',done.length?r2(team)+'%':'-');
+ pBox(doc,81,24,64,'Tertinggi'+(done.length?': '+done[0].n:''),done.length?r2(done[0].a)+'%':'-');
+ pBox(doc,148,24,64,'Terendah'+(done.length?': '+done[done.length-1].n:''),done.length?r2(done[done.length-1].a)+'%':'-');
+ pBox(doc,215,24,68,'Driver di bawah '+CFG.ok+'% / penilaian terisi',low.length+'  /  '+filled+' dari '+S.drivers.length*12);
+ pH2(doc,'Rekap skor akhir bulanan',14,48);
+ const head=['Driver',...BLN,'Rata-rata'],body=[],nums=[];
+ rows.forEach(r=>{const sc=YM.map(m=>score(r.n,m));body.push([r.n,...sc.map(p2),p2(r.a)]);nums.push([undefined,...sc,r.a])});
+ pTable(doc,head,body,nums,50,{c0:30,fs:8});
+ doc.addPage();pHead(doc,'Laporan KPI Driver '+CFG.year,'Tren tim, sumber kehilangan skor, dan driver perlu perhatian');
+ pH2(doc,'Tren skor tim per bulan',14,28);
+ pLine(doc,14,30,135,72,BLN,YM.map(m=>mean(S.drivers.map(n=>score(n,m)).filter(x=>x!=null))),false);
+ pH2(doc,'Dari mana skor hilang (poin dari skor 100)',160,28);
+ const L=loss(done.map(r=>r.n),YM).sort((x,y)=>y.lost-x.lost),mx=Math.max(...L.map(l=>l.lost),.01);
+ L.forEach((l,i)=>{const y=36+i*10.5,w=l.lost/mx*55,t=l.lost<.5?PC.g:l.lost<1.5?PC.y:PC.r;
+  doc.setFontSize(8);doc.setTextColor(31,38,32);doc.text(l.p.name+' ('+l.p.w+'%)',160,y+4);
+  doc.setFillColor(t[0][0],t[0][1],t[0][2]);doc.setDrawColor(t[1][0],t[1][1],t[1][2]);doc.setLineWidth(.2);doc.rect(205,y,Math.max(w,.8),5,'FD');
+  doc.setTextColor(102,112,100);doc.text((l.lost<.005?'0.00':'-'+r2(l.lost))+' poin, rata-rata '+l.a.toFixed(1)+'%',207+Math.max(w,.8),y+4)});
+ pH2(doc,'Perlu perhatian (rata-rata di bawah '+CFG.ok+'%)',14,116);
+ doc.setFontSize(9);doc.setTextColor(31,38,32);
+ if(!low.length)doc.text('Tidak ada driver di bawah '+CFG.ok+'% pada tahun '+CFG.year+'.',14,124);
+ else low.forEach((r,i)=>{const w=loss([r.n],YM).sort((x,y)=>y.lost-x.lost)[0];doc.text(r.n+': '+r2(r.a)+'%'+(w?'  |  paling menurunkan skor: '+w.p.name+' (-'+r2(w.lost)+' poin)':''),14,124+i*6.5)});
+ pFinish(doc,`KPI-Driver-${CFG.year}-menyeluruh.pdf`)}
+
+function pdfDriver(doc,n,first){
+ if(!first)doc.addPage();
+ const sc=YM.map(m=>score(n,m)),a=yAvg(n),k=sc.filter(x=>x!=null).length;
+ const rk=S.drivers.map(x=>({x,a:yAvg(x)})).filter(r=>r.a!=null).sort((p,q)=>q.a-p.a),pos=rk.findIndex(r=>r.x===n);
+ let hi=-1,lo=-1;sc.forEach((v,m)=>{if(v==null)return;if(hi<0||v>sc[hi])hi=m;if(lo<0||v<sc[lo])lo=m});
+ pHead(doc,'KPI Driver '+CFG.year+': '+n,'Laporan penilaian perorangan');
+ pBox(doc,14,24,64,'Rata-rata skor setahun',a==null?'-':r2(a)+'%');
+ pBox(doc,81,24,64,'Peringkat (dari '+rk.length+' driver)',pos<0?'-':'#'+(pos+1));
+ pBox(doc,148,24,64,'Tertinggi'+(hi>=0?': '+BLN[hi]:''),hi>=0?r2(sc[hi])+'%':'-');
+ pBox(doc,215,24,68,'Terendah'+(lo>=0?': '+BLN[lo]:'')+'  |  bulan terisi '+k+'/12',lo>=0?r2(sc[lo])+'%':'-');
+ pH2(doc,'Tren skor bulanan',14,48);pLine(doc,14,50,269,48,BLN,sc,true);
+ const body=S.params.map(p=>{const v=YM.map(m=>{const r=S.data[n+'|'+m];return r&&r[p.id]!=null?+r[p.id]:null});return [p.name+' ('+p.w+'%)',...v.map(p2),p2(mean(v.filter(x=>x!=null)))]});
+ body.push(['Skor akhir',...sc.map(p2),p2(a)]);
+ const nums=body.map(()=>[]);nums[nums.length-1]=[undefined,...sc,a];
+ const fy=pTable(doc,['Parameter',...BLN,'Rata-rata'],body,nums,102,{c0:46,fs:7.5,pad:1.5,boldLast:true});
+ const L=loss([n],YM).sort((x,y)=>y.lost-x.lost).slice(0,3);
+ doc.setFontSize(8.5);doc.setTextColor(31,38,32);
+ if(L.length&&L[0].lost>=.05)doc.text('Parameter yang paling menurunkan skor: '+L.filter(l=>l.lost>=.05).map(l=>l.p.name+' (-'+r2(l.lost)+' poin)').join(', ')+'.',14,fy+7);
+ else if(k)doc.text('Tidak ada parameter yang menurunkan skor secara berarti.',14,fy+7)}
+
+function pdfCmp(){
+ const c=CMP;if(!c)return;const doc=pdfDoc();if(!doc)return;const ys=c.ys,L=ys[ys.length-1];
+ pHead(doc,'Perbandingan KPI Driver antar tahun',ys[0].y+(ys.length>1?' sampai '+L.y:'')+', rata-rata skor akhir');
+ pBox(doc,14,24,64,'Rata-rata tim '+L.y,r2(L.team)+'%');
+ pBox(doc,81,24,64,c.td?'Poin dibanding '+c.td.from:'Tahun pembanding',c.td?sgn(c.td.v):'-');
+ pBox(doc,148,24,64,'Tahun tertinggi',c.best.y+'  ('+r2(c.best.team)+'%)');
+ pBox(doc,215,24,68,'Tahun dibandingkan',String(ys.length));
+ pH2(doc,'Rata-rata tim per tahun',14,48);pLine(doc,14,50,120,58,ys.map(a=>a.y),ys.map(a=>a.team),true);
+ pH2(doc,'Catatan',146,48);doc.setFontSize(8);doc.setTextColor(60);
+ const notes=['Rata-rata dihitung dari bulan yang terisi pada tahun itu (jumlah bulan ditampilkan di tabel).','Garis putus-putus kuning pada grafik adalah target '+CFG.good+'%.'];
+ if(c.wdiff){notes.push('Bobot parameter berbeda antar tahun, sehingga skor antar tahun tidak sepenuhnya sebanding:');ys.forEach(a=>notes.push('  '+a.y+': '+a.w))}
+ let ny=54;notes.forEach(t=>{const ls=doc.splitTextToSize(t,135);doc.text(ls,146,ny);ny+=ls.length*4+1.5});
+ const body=[],nums=[];
+ c.rows.forEach(r=>{body.push([r.n,...r.v.map(x=>x?r2(x.a)+' ('+x.n+' bln)':'-'),r.dl?sgn(r.dl.v)+' ('+r.dl.from+' ke '+r.dl.to+')':'-']);nums.push([undefined,...r.v.map(x=>x?x.a:null),undefined])});
+ body.push(['Rata-rata tim',...ys.map(a=>r2(a.team)),c.td?sgn(c.td.v)+' ('+c.td.from+' ke '+c.td.to+')':'-']);nums.push([undefined,...ys.map(a=>a.team),undefined]);
+ pTable(doc,['Driver',...ys.map(a=>String(a.y)),'Perubahan'],body,nums,112,{c0:40,fs:8,pad:1.4,boldLast:true,delta:true});
+ pFinish(doc,`KPI-Driver-perbandingan-${ys[0].y}${ys.length>1?'-'+L.y:''}.pdf`)}
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{V=b.dataset.v;render()});
+$('#tb-year').textContent='Dashboard '+CFG.year;
+
 $('#per').onchange=e=>{P=e.target.value;render()};
 $('#theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark'};
 addEventListener('storage',e=>{if(e.key===CFG.key)render()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
-function yearUI(){const ys=new Set([2024,2025,2026,2027,CFG.year]);
+function yearUI(){const n=new Date().getFullYear(),ys=new Set([2024,2025,2026,2027,CFG.year,n,n+1]);
  try{Object.keys(localStorage).forEach(k=>{const m=/^kpi-driver-(\d{4})$/.exec(k);if(m)ys.add(+m[1])})}catch(e){}
  const s=$('#yr');s.innerHTML=[...ys].sort().map(y=>`<option ${y===CFG.year?'selected':''}>${y}</option>`).join('');
  s.onchange=()=>{location.search='?y='+s.value};
