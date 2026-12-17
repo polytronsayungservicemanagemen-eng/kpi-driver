@@ -117,6 +117,11 @@ const YM=[...Array(12).keys()];
 const yAvg=d=>mean(YM.map(m=>score(d,m)).filter(x=>x!=null));
 const ms=()=>P==='all'?[...Array(12).keys()]:[+P];
 const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const BLNF=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const isM=()=>P!=='all';
+const perName=()=>BLNF[+P]+' '+CFG.year;
+const pv=(d,p,m)=>{const r=rec(d,m);return r&&r[p.id]!=null&&r[p.id]!==''?+r[p.id]:null};
+const byScore=m=>S.drivers.map(d=>({d,a:score(d,m)})).sort((x,y)=>(y.a??-1)-(x.a??-1));
 const dAvg=d=>mean(ms().map(m=>score(d,m)).filter(x=>x!=null));
 function loss(drivers,ml){ml=ml||ms(); // poin skor yang hilang per parameter
  return S.params.map(p=>{const v=[];drivers.forEach(d=>ml.forEach(m=>{if(score(d,m)!=null)v.push(+rec(d,m)[p.id])}));const a=mean(v);return{p,a,lost:a==null?null:p.w*(100-a)/100}}).filter(x=>x.a!=null)}
@@ -150,7 +155,7 @@ function render(){
  <div class="grid">
   <section class="panel"><h2>Peringkat driver</h2><p class="hint">Skor akhir pada periode terpilih. Garis kuning adalah target ${CFG.good}%.</p>${dots(rows)}
    <div class="legend"><span><i class="dot" style="background:var(--gc)"></i>≥ ${CFG.good}</span><span><i class="dot" style="background:var(--yc)"></i>${CFG.ok}–${CFG.good-.01}</span><span><i class="dot" style="background:var(--rc)"></i>&lt; ${CFG.ok}</span></div></section>
-  <section class="panel"><h2>Tren skor tim</h2><p class="hint">Rata-rata semua driver per bulan.</p>${trend()}</section>
+  <section class="panel"><h2>Tren skor tim</h2><p class="hint">Rata-rata semua driver per bulan.${isM()?' Titik besar adalah bulan terpilih.':''}</p>${trend()}</section>
  </div>
  <div class="grid">
   <section class="panel"><h2>Dari mana skor hilang</h2><p class="hint">Poin yang hilang dari skor maksimum 100, per parameter (bobot × selisih dari 100%).</p>${lossBars(L)}</section>
@@ -162,10 +167,19 @@ function render(){
 }
 
 function rekap(){
+ if(isM())return rekapBulan();
  const ym=[...Array(12).keys()],rows=S.drivers.map(d=>({d,a:mean(ym.map(m=>score(d,m)).filter(x=>x!=null))})).sort((x,y)=>(y.a??-1)-(x.a??-1));
  return `<section class="panel"><h2>Rekap skor akhir ${CFG.year}</h2><p class="hint">Skor tiap bulan dan rata-rata setahun (tidak terpengaruh pilihan periode). Klik nama driver untuk melihat rinciannya di bagian bawah.</p>
   <div class="scroll"><table><thead><tr><th>Driver</th>${BLN.map(b=>`<th>${b}</th>`).join('')}<th>Rata-rata</th></tr></thead><tbody>
   ${rows.map((r,i)=>`<tr class="row" data-d="${esc(r.d)}"><td><span class="rank">${i+1}</span>${esc(r.d)}</td>${ym.map(m=>`<td>${chip(score(r.d,m))}</td>`).join('')}<td><b>${chip(r.a)}</b></td></tr>`).join('')}
+  </tbody></table></div>
+  <div class="legend"><span><i class="dot" style="background:var(--gc)"></i>≥ ${CFG.good} sangat baik</span><span><i class="dot" style="background:var(--yc)"></i>${CFG.ok}–${CFG.good-.01} baik</span><span><i class="dot" style="background:var(--rc)"></i>&lt; ${CFG.ok} perlu pembinaan</span><span><i class="dot" style="background:var(--mute)"></i>– belum diisi</span></div></section>`}
+
+function rekapBulan(){
+ const m=+P;
+ return `<section class="panel"><h2>Rekap ${perName()}</h2><p class="hint">Nilai tiap parameter dan skor akhir pada bulan terpilih. Klik nama driver untuk melihat rinciannya di bagian bawah.</p>
+  <div class="scroll"><table><thead><tr><th>Driver</th>${S.params.map(p=>`<th>${esc(p.name)}<small>${p.w}%</small></th>`).join('')}<th>Skor akhir</th></tr></thead><tbody>
+  ${byScore(m).map((r,i)=>`<tr class="row" data-d="${esc(r.d)}"><td><span class="rank">${r.a==null?'–':i+1}</span>${esc(r.d)}</td>${S.params.map(p=>`<td>${chip(pv(r.d,p,m))}</td>`).join('')}<td><b>${chip(r.a)}</b></td></tr>`).join('')}
   </tbody></table></div>
   <div class="legend"><span><i class="dot" style="background:var(--gc)"></i>≥ ${CFG.good} sangat baik</span><span><i class="dot" style="background:var(--yc)"></i>${CFG.ok}–${CFG.good-.01} baik</span><span><i class="dot" style="background:var(--rc)"></i>&lt; ${CFG.ok} perlu pembinaan</span><span><i class="dot" style="background:var(--mute)"></i>– belum diisi</span></div></section>`}
 
@@ -175,18 +189,19 @@ function detail(){
  const sc=BLN.map((_,m)=>score(sel,m)),ya=mean(sc.filter(x=>x!=null));
  const W=640,H=210,L=40,B=26,T=14,lo=80,hi=100,xs=m=>L+m*((W-L-14)/11),ys=v=>T+(hi-Math.min(hi,Math.max(lo,v)))/(hi-lo)*(H-T-B);
  let path='';sc.forEach((v,m)=>{if(v!=null)path+=(path?'L':'M')+xs(m)+' '+ys(v)});
- box.innerHTML=`<h2>Detail driver</h2><p class="hint">Rincian per parameter sepanjang ${CFG.year}.</p>
+ const cols=ms();
+ box.innerHTML=`<h2>Detail driver</h2><p class="hint">Rincian per parameter ${isM()?'bulan '+perName():'sepanjang '+CFG.year}.</p>
   <label for="ds" style="position:absolute;left:-9999px">Driver</label><select class="sel" id="ds">${S.drivers.map(x=>`<option ${x===sel?'selected':''}>${esc(x)}</option>`).join('')}</select>
-  <p class="hint" style="margin:12px 0 4px">Rata-rata setahun: <b>${fmt(ya)}</b>. Garis putus-putus kuning adalah target ${CFG.good}%.</p>
+  <p class="hint" style="margin:12px 0 4px">${isM()?`Skor ${perName()}: <b>${fmt(sc[+P])}</b>. `:''}Rata-rata setahun: <b>${fmt(ya)}</b>. Garis putus-putus kuning adalah target ${CFG.good}%.</p>
   <div class="scroll"><svg viewBox="0 0 ${W} ${H}" style="min-width:420px" role="img" aria-label="Grafik skor bulanan ${esc(sel)}">
   ${[80,85,90,95,100].map(v=>`<line x1="${L}" x2="${W-8}" y1="${ys(v)}" y2="${ys(v)}" stroke="${v===CFG.good?'var(--amber)':'var(--line)'}" ${v===CFG.good?'stroke-dasharray="6 5"':''}/><text x="${L-6}" y="${ys(v)+4}" text-anchor="end">${v}</text>`).join('')}
   ${BLN.map((b,m)=>`<text x="${xs(m)}" y="${H-6}" text-anchor="middle">${b}</text>`).join('')}
   ${path?`<path d="${path}" fill="none" stroke="var(--brand)" stroke-width="2.5"/>`:''}
-  ${sc.map((v,m)=>v==null?'':`<circle cx="${xs(m)}" cy="${ys(v)}" r="4.5" fill="${col(v)}"><title>${BLN[m]}: ${fmt(v)}</title></circle>`).join('')}
+  ${sc.map((v,m)=>v==null?'':`<circle cx="${xs(m)}" cy="${ys(v)}" r="${isM()&&m===+P?8:4.5}" fill="${col(v)}"><title>${BLN[m]}: ${fmt(v)}</title></circle>`).join('')}
   </svg></div>
-  <div class="scroll" style="margin-top:14px"><table><thead><tr><th>Parameter (bobot)</th>${BLN.map(b=>`<th>${b}</th>`).join('')}</tr></thead><tbody>
-  ${S.params.map(p=>`<tr><td>${esc(p.name)} (${p.w}%)</td>${BLN.map((_,m)=>{const r=rec(sel,m),v=r&&r[p.id];return `<td>${v==null?'–':(+v).toFixed(2)}</td>`}).join('')}</tr>`).join('')}
-  <tr><td><b>Skor akhir</b></td>${sc.map(v=>`<td>${chip(v)}</td>`).join('')}</tr></tbody></table></div>`;
+  <div class="scroll" style="margin-top:14px"><table><thead><tr><th>Parameter (bobot)</th>${cols.map(m=>`<th>${BLN[m]}</th>`).join('')}</tr></thead><tbody>
+  ${S.params.map(p=>`<tr><td>${esc(p.name)} (${p.w}%)</td>${cols.map(m=>{const v=pv(sel,p,m);return `<td>${v==null?'–':v.toFixed(2)}</td>`}).join('')}</tr>`).join('')}
+  <tr><td><b>Skor akhir</b></td>${cols.map(m=>`<td>${chip(sc[m])}</td>`).join('')}</tr></tbody></table></div>`;
  $('#ds').onchange=e=>{sel=e.target.value;detail()}}
 
 function dots(rows){
@@ -206,7 +221,7 @@ function trend(){
   [80,85,90,95,100].map(n=>`<line x1="${L}" x2="${W-8}" y1="${ys(n)}" y2="${ys(n)}" stroke="${n===CFG.good?'var(--amber)':'var(--line)'}" ${n===CFG.good?'stroke-dasharray="6 4"':''}/><text x="${L-6}" y="${ys(n)+4}" text-anchor="end">${n}</text>`).join('')+
   BLN.map((b,m)=>`<text x="${xs(m)}" y="${H-6}" text-anchor="middle">${b}</text>`).join('')+
   `<path d="${path}" fill="none" stroke="var(--brand)" stroke-width="2.5"/>`+
-  v.map((n,m)=>n==null?'':`<circle cx="${xs(m)}" cy="${ys(n)}" r="4.5" fill="${col(n)}"><title>${BLN[m]}: ${fmt(n)}</title></circle>`).join('')+'</svg>';
+  v.map((n,m)=>n==null?'':`<circle cx="${xs(m)}" cy="${ys(n)}" r="${isM()&&m===+P?8:4.5}" fill="${col(n)}"><title>${BLN[m]}: ${fmt(n)}</title></circle>`).join('')+'</svg>';
 }
 
 function lossBars(L){
@@ -303,7 +318,7 @@ function pBox(doc,x,y,w,label,val){
  doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(31,38,32);doc.text(String(val),x+3,y+8);
  doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(102,112,100);doc.text(label,x+3,y+13.5)}
 function pH2(doc,t,x,y){doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(31,38,32);doc.text(t,x,y);doc.setFont('helvetica','normal')}
-function pLine(doc,x,y,w,h,labels,vals,showVal){
+function pLine(doc,x,y,w,h,labels,vals,showVal,hl){
  const lo=80,hi=100,L=x+9,R=x+w-4,T=y+3,B=y+h-7,n=labels.length,
   xv=i=>n===1?(L+R)/2:L+6+i*((R-L-12)/(n-1)),yv=v=>T+(hi-Math.min(hi,Math.max(lo,v)))/(hi-lo)*(B-T);
  doc.setFontSize(7);doc.setLineWidth(.2);
@@ -313,7 +328,7 @@ function pLine(doc,x,y,w,h,labels,vals,showVal){
  labels.forEach((t,i)=>{doc.setTextColor(120);doc.text(String(t),xv(i),B+4.5,{align:'center'})});
  let prev=null;doc.setDrawColor(63,74,60);doc.setLineWidth(.6);
  vals.forEach((v,i)=>{if(v==null)return;const p=[xv(i),yv(v)];if(prev)doc.line(prev[0],prev[1],p[0],p[1]);prev=p});
- vals.forEach((v,i)=>{if(v==null)return;const t=tint(v)[1];doc.setFillColor(t[0],t[1],t[2]);doc.setDrawColor(255,255,255);doc.setLineWidth(.3);doc.circle(xv(i),yv(v),1.3,'FD');
+ vals.forEach((v,i)=>{if(v==null)return;const t=tint(v)[1];doc.setFillColor(t[0],t[1],t[2]);doc.setDrawColor(255,255,255);doc.setLineWidth(.3);doc.circle(xv(i),yv(v),1.3,'FD');if(i===hl){doc.setDrawColor(224,161,0);doc.setLineWidth(.6);doc.circle(xv(i),yv(v),2.4,'S')}
   if(showVal){doc.setTextColor(31,38,32);doc.setFontSize(8);doc.text(r2(v),xv(i),yv(v)-2.6,{align:'center'})}})}
 function pTable(doc,head,rows,nums,y,o){o=o||{};
  doc.autoTable({startY:y,head:[head],body:rows,theme:'grid',margin:{left:14,right:14},
@@ -327,15 +342,63 @@ function pTable(doc,head,rows,nums,y,o){o=o||{};
  return doc.lastAutoTable.finalY}
 
 function pdfPanel(){
- return `<section class="panel"><h2>Unduh laporan PDF</h2><p class="hint">Laporan memuat seluruh tahun ${CFG.year} dan tidak terpengaruh pilihan periode di atas.</p>
+ return `<section class="panel"><h2>Unduh laporan PDF ${isM()?perName():'tahun '+CFG.year}</h2><p class="hint">${isM()?'Laporan hanya memuat data bulan yang dipilih di atas.':'Laporan memuat seluruh tahun. Pilih bulan di atas untuk laporan bulanan.'}</p>
   <div class="acts"><button class="btn" id="pdf-all" type="button">Laporan menyeluruh</button>
   <label class="vh" for="pd">Driver untuk laporan perorangan</label><select class="sel" id="pd">${S.drivers.map(x=>`<option ${x===sel?'selected':''}>${esc(x)}</option>`).join('')}</select>
   <button class="btn alt" id="pdf-one" type="button">KPI driver terpilih</button>
   <button class="btn alt" id="pdf-each" type="button">KPI semua driver (1 file)</button></div></section>`}
 function bindPdf(){
- $('#pdf-all').onclick=pdfAll;
- $('#pdf-one').onclick=()=>{const doc=pdfDoc();if(!doc)return;const n=$('#pd').value;pdfDriver(doc,n,true);pFinish(doc,`KPI-Driver-${CFG.year}-${fname(n)}.pdf`)};
- $('#pdf-each').onclick=()=>{const doc=pdfDoc();if(!doc)return;S.drivers.forEach((n,i)=>pdfDriver(doc,n,i===0));pFinish(doc,`KPI-Driver-${CFG.year}-semua-driver.pdf`)}}
+ $('#pdf-all').onclick=()=>isM()?pdfAllBulan():pdfAll();
+ $('#pdf-one').onclick=()=>{const n=$('#pd').value;
+  if(isM()&&score(n,+P)==null){alert('Penilaian '+n+' untuk '+perName()+' belum lengkap.');return}
+  const doc=pdfDoc();if(!doc)return;(isM()?pdfDriverBulan:pdfDriver)(doc,n,true);pFinish(doc,`KPI-Driver-${perFile()}-${fname(n)}.pdf`)};
+ $('#pdf-each').onclick=()=>{const doc=pdfDoc();if(!doc)return;
+  const list=isM()?byScore(+P).filter(r=>r.a!=null).map(r=>r.d):S.drivers;
+  list.forEach((n,i)=>(isM()?pdfDriverBulan:pdfDriver)(doc,n,i===0));pFinish(doc,`KPI-Driver-${perFile()}-semua-driver.pdf`)}}
+
+const perFile=()=>isM()?BLNF[+P]+'-'+CFG.year:CFG.year;
+
+function pdfAllBulan(){
+ const doc=pdfDoc();if(!doc)return;
+ const m=+P,rows=byScore(m),done=rows.filter(r=>r.a!=null),low=done.filter(r=>r.a<CFG.ok),team=mean(done.map(r=>r.a));
+ pHead(doc,'Laporan KPI Driver '+perName(),'Rekap bulanan seluruh driver');
+ pBox(doc,14,24,64,'Rata-rata skor tim',r2(team)+'%');
+ pBox(doc,81,24,64,'Tertinggi: '+done[0].d,r2(done[0].a)+'%');
+ pBox(doc,148,24,64,'Terendah: '+done[done.length-1].d,r2(done[done.length-1].a)+'%');
+ pBox(doc,215,24,68,'Driver di bawah '+CFG.ok+'% / penilaian terisi',low.length+'  /  '+done.length+' dari '+rows.length);
+ pH2(doc,'Nilai per parameter dan skor akhir',14,48);
+ const body=[],nums=[];
+ rows.forEach(r=>{const v=S.params.map(p=>pv(r.d,p,m));body.push([r.d,...v.map(p2),p2(r.a)]);nums.push([undefined,...v,r.a])});
+ pTable(doc,['Driver',...S.params.map(p=>p.name+' ('+p.w+'%)'),'Skor akhir'],body,nums,50,{c0:30,fs:8});
+ doc.addPage();pHead(doc,'Laporan KPI Driver '+perName(),'Posisi bulan ini, sumber kehilangan skor, dan driver perlu perhatian');
+ pH2(doc,'Tren skor tim '+CFG.year+' (lingkaran: '+BLNF[m]+')',14,28);
+ pLine(doc,14,30,135,72,BLN,YM.map(i=>mean(S.drivers.map(n=>score(n,i)).filter(x=>x!=null))),false,m);
+ pH2(doc,'Dari mana skor hilang (poin dari skor 100)',160,28);
+ const L=loss(done.map(r=>r.d),[m]).sort((x,y)=>y.lost-x.lost),mx=Math.max(...L.map(l=>l.lost),.01);
+ L.forEach((l,i)=>{const y=36+i*10.5,w=l.lost/mx*55,t=l.lost<.5?PC.g:l.lost<1.5?PC.y:PC.r;
+  doc.setFontSize(8);doc.setTextColor(31,38,32);doc.text(l.p.name+' ('+l.p.w+'%)',160,y+4);
+  doc.setFillColor(t[0][0],t[0][1],t[0][2]);doc.setDrawColor(t[1][0],t[1][1],t[1][2]);doc.setLineWidth(.2);doc.rect(205,y,Math.max(w,.8),5,'FD');
+  doc.setTextColor(102,112,100);doc.text((l.lost<.005?'0.00':'-'+r2(l.lost))+' poin, rata-rata '+l.a.toFixed(1)+'%',207+Math.max(w,.8),y+4)});
+ pH2(doc,'Perlu perhatian (di bawah '+CFG.ok+'%)',14,116);
+ doc.setFontSize(9);doc.setTextColor(31,38,32);
+ if(!low.length)doc.text('Tidak ada driver di bawah '+CFG.ok+'% pada '+perName()+'.',14,124);
+ else low.forEach((r,i)=>{const w=loss([r.d],[m]).sort((x,y)=>y.lost-x.lost)[0];doc.text(r.d+': '+r2(r.a)+'%'+(w?'  |  paling menurunkan skor: '+w.p.name+' (-'+r2(w.lost)+' poin)':''),14,124+i*6.5)});
+ pFinish(doc,`KPI-Driver-${perFile()}-menyeluruh.pdf`)}
+
+function pdfDriverBulan(doc,n,first){
+ if(!first)doc.addPage();
+ const m=+P,sc=YM.map(i=>score(n,i)),a=sc[m],prev=m>0?sc[m-1]:null;
+ const rk=byScore(m).filter(r=>r.a!=null),pos=rk.findIndex(r=>r.d===n),team=mean(rk.map(r=>r.a));
+ pHead(doc,'KPI Driver '+perName()+': '+n,'Laporan penilaian perorangan bulanan');
+ pBox(doc,14,24,64,'Skor akhir '+BLNF[m],r2(a)+'%');
+ pBox(doc,81,24,64,'Peringkat (dari '+rk.length+' driver)','#'+(pos+1));
+ pBox(doc,148,24,64,'Rata-rata tim bulan ini',r2(team)+'%');
+ pBox(doc,215,24,68,m>0?'Poin dibanding '+BLNF[m-1]:'Poin dibanding bulan sebelumnya',prev==null?'-':sgn(a-prev));
+ pH2(doc,'Tren skor '+CFG.year+' (lingkaran: '+BLNF[m]+')',14,48);pLine(doc,14,50,269,48,BLN,sc,true,m);
+ const body=[],nums=[];
+ S.params.forEach(p=>{const v=pv(n,p,m);body.push([p.name,p.w+'%',p2(v),r2(v*p.w/100),r2(p.w*(100-v)/100)]);nums.push([undefined,undefined,v])});
+ body.push(['Skor akhir','100%',p2(a),r2(a),r2(100-a)]);nums.push([undefined,undefined,a]);
+ pTable(doc,['Parameter','Bobot','Nilai','Poin diperoleh','Poin hilang'],body,nums,104,{c0:80,fs:8.5,pad:2,boldLast:true})}
 
 function pdfAll(){
  const doc=pdfDoc();if(!doc)return;
