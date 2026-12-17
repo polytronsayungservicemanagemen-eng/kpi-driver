@@ -7,6 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="kpi-cloud.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 <style>
@@ -405,15 +409,18 @@ $('#tb-year').textContent='Dashboard '+CFG.year;
 $('#per').onchange=e=>{P=e.target.value;render()};
 $('#theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark'};
 addEventListener('storage',e=>{if(e.key===CFG.key)render()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
-function yearUI(){const n=new Date().getFullYear(),ys=new Set([2024,2025,2026,2027,CFG.year,n,n+1]);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&KPI.user&&KPI.onRefresh)KPI.onRefresh()});
+function yearUI(){const n=new Date().getFullYear(),ys=new Set([2024,2025,2026,2027,CFG.year,n,n+1,...((window.KPI&&KPI.years)||[])]);
  try{Object.keys(localStorage).forEach(k=>{const m=/^kpi-driver-(\d{4})$/.exec(k);if(m)ys.add(+m[1])})}catch(e){}
  const s=$('#yr');s.innerHTML=[...ys].sort().map(y=>`<option ${y===CFG.year?'selected':''}>${y}</option>`).join('');
  s.onchange=()=>{location.search='?y='+s.value};
  $('#ttl').textContent=$('#ttl').textContent.replace('2027',CFG.year);document.title=document.title.replace('2027',CFG.year);
  document.querySelectorAll('a[data-nav]').forEach(a=>a.href=a.dataset.nav+'?y='+CFG.year)}
-yearUI();
-render();
+function applyRole(){
+ if(KPI.role==='pelihat')document.querySelectorAll('a[data-nav="index.html"],a[data-nav="import.html"]').forEach(a=>a.remove());
+ else if(KPI.role!=='admin')document.querySelectorAll('a[data-nav="import.html"]').forEach(a=>a.remove())}
+KPI.onRefresh=async()=>{await KPI.sync(null);yearUI();render()};
+KPI.gate({},async()=>{await KPI.sync(null);applyRole();yearUI();render()});
 </script>
 </body>
 </html>

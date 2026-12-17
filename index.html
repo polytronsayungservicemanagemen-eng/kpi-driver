@@ -7,6 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="kpi-cloud.js"></script>
 <style>
 :root{--bg:#f2f3ee;--surface:#fff;--ink:#1f2620;--mute:#667064;--line:#d9dccf;--brand:#3f4a3c;--brand-ink:#f2f3ee;--amber:#e0a100;
 --g:#d6ecd9;--gt:#1f5e33;--y:#fbefc2;--yt:#7a5a00;--r:#f6d4cd;--rt:#8f2a1a;--na:#ebece6;--nat:#8a9186;
@@ -161,7 +165,7 @@ function vInput(){
   const d=$('#fd').value,m=$('#fm').value,r={};
   for(const p of S.params){const v=$(`[data-p=${p.id}]`).value;if(v!==''){const n=+v;if(n<0||n>100){toast(p.name+' harus antara 0 dan 100.');return}r[p.id]=n}}
   if(!d){toast('Pilih driver terlebih dahulu.');return}
-  S.data[key(d,m)]=r;save();stat();toast('Penilaian disimpan: '+d+', '+BLN[m]);
+  S.data[key(d,m)]=r;save();stat();toast('Penilaian disimpan: '+d+', '+BLN[m]);KPI.run(KPI.putScore(CFG.year,d,+m,r));
  };
  if(S.drivers.length)fill();else $('#pg').innerHTML='<div class="empty">Belum ada driver. Tambahkan di menu Pengaturan.</div>';
 }
@@ -180,34 +184,52 @@ function vAtur(){
   <div class="helper" style="margin:0"><div><label for="ny">Tahun baru</label><input type="number" id="ny" min="2000" max="2100" value="${ny}" style="width:120px"></div>
   <div><label for="cf">Salin driver dan bobot dari</label><select class="f" id="cf" style="width:150px">${ay.map(y=>`<option ${y===CFG.year?'selected':''}>${y}</option>`).join('')}</select></div>
   <button class="btn" id="an" type="button">Tambah tahun</button></div></section>
+ <section class="panel"><h2>Pengguna dan akses</h2><p class="hint">Hanya email yang terdaftar di sini yang bisa login. <b>Admin</b>: semua fitur. <b>Pengisi</b>: input penilaian. <b>Pelihat</b>: hanya dashboard.</p>
+  <div id="stf" class="scroll">Memuat…</div>
+  <div class="helper"><div><label for="se">Email Google</label><input type="text" id="se" style="width:260px" placeholder="nama@gmail.com"></div>
+  <div><label for="sr">Peran</label><select class="f" id="sr" style="width:140px"><option>pengisi</option><option>pelihat</option><option>admin</option></select></div>
+  <button class="btn" id="sa" type="button">Tambah atau ubah</button></div></section>
+ <section class="panel"><h2>Sinkronisasi server</h2><p class="hint" id="syn"></p><div class="acts"><button class="btn" id="up" type="button">Unggah data browser ini ke server</button></div></section>
  <section class="panel"><h2>Data</h2><p class="hint">Data tersimpan di browser ini saja. Ekspor JSON untuk cadangan atau untuk memindahkan data ke perangkat lain.</p>
   <div class="acts"><button class="btn" id="ej" type="button">Ekspor JSON</button><button class="btn alt" id="ec" type="button">Ekspor CSV</button><button class="btn alt" id="ij" type="button">Impor JSON</button><button class="btn alt" id="sm" type="button">Muat data contoh</button><button class="btn danger" id="rs" type="button">Hapus semua data</button></div>
   <input type="file" id="fi" accept="application/json" hidden></section>`;
- $('#sw').onclick=()=>{S.params.forEach(p=>p.w=+$(`[data-w=${p.id}]`).value||0);save();toast('Bobot disimpan');vAtur()};
- $('#ad').onclick=()=>{const n=$('#nd').value.trim();if(!n)return toast('Isi nama driver.');if(S.drivers.includes(n))return toast('Nama driver sudah ada.');S.drivers.push(n);save();vAtur()};
- document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const d=b.dataset.rm;if(!confirm('Hapus '+d+' beserta semua nilainya?'))return;S.drivers=S.drivers.filter(x=>x!==d);Object.keys(S.data).forEach(k=>{if(k.startsWith(d+'|'))delete S.data[k]});save();vAtur()});
+ $('#sw').onclick=()=>{S.params.forEach(p=>p.w=+$(`[data-w=${p.id}]`).value||0);save();toast('Bobot disimpan');KPI.run(KPI.putConfig(CFG.year,S));vAtur()};
+ $('#ad').onclick=()=>{const n=$('#nd').value.trim();if(!n)return toast('Isi nama driver.');if(S.drivers.includes(n))return toast('Nama driver sudah ada.');S.drivers.push(n);save();KPI.run(KPI.putConfig(CFG.year,S));vAtur()};
+ document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const d=b.dataset.rm;if(!confirm('Hapus '+d+' beserta semua nilainya?'))return;S.drivers=S.drivers.filter(x=>x!==d);Object.keys(S.data).forEach(k=>{if(k.startsWith(d+'|'))delete S.data[k]});save();KPI.run(KPI.removeDriver(CFG.year,d,S));vAtur()});
+ const stf=async()=>{try{const l=await KPI.listStaff(),me=KPI.user.email.toLowerCase();
+  $('#stf').innerHTML=l.length?`<table><thead><tr><th>Email</th><th>Peran</th><th></th></tr></thead><tbody>${l.map(u=>`<tr><td>${esc(u.email)}</td><td style="text-align:left"><select class="f" data-sr="${esc(u.email)}" style="width:130px">${['admin','pengisi','pelihat'].map(r=>`<option ${r===u.role?'selected':''}>${r}</option>`).join('')}</select></td><td><button class="btn alt" type="button" data-sd="${esc(u.email)}">Hapus</button></td></tr>`).join('')}</tbody></table>`:'Belum ada pengguna.';
+  document.querySelectorAll('[data-sr]').forEach(x=>x.onchange=()=>{if(x.dataset.sr===me&&x.value!=='admin'&&!confirm('Anda akan menurunkan peran akun Anda sendiri dari admin. Lanjutkan?')){stf();return}KPI.run(KPI.setStaff(x.dataset.sr,x.value))});
+  document.querySelectorAll('[data-sd]').forEach(b=>b.onclick=async()=>{const e=b.dataset.sd;if(e===me)return toast('Anda tidak bisa menghapus akun Anda sendiri.');if(!confirm('Hapus akses '+e+'?'))return;await KPI.run(KPI.delStaff(e));stf()})
+ }catch(e){$('#stf').textContent='Gagal memuat daftar pengguna: '+e.message}};
+ stf();
+ $('#sa').onclick=async()=>{const e=$('#se').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return toast('Isi email yang valid.');await KPI.run(KPI.setStaff(e,$('#sr').value));$('#se').value='';stf()};
+ const lo=KPI.localOnly();
+ $('#syn').innerHTML=lo.length?`Data berikut ada di browser ini tetapi <b>belum ada di server</b>: ${lo.map(x=>x.y+' ('+x.n+' penilaian)').join(', ')}. Unggah supaya bisa dilihat dari perangkat lain.`:'Semua data di browser ini sudah ada di server.';
+ $('#up').disabled=!lo.length;
+ $('#up').onclick=async()=>{if(!confirm('Unggah tahun '+lo.map(x=>x.y).join(', ')+' ke server?'))return;
+  try{for(const x of lo)await KPI.pushAll(x.y,JSON.parse(localStorage.getItem('kpi-driver-'+x.y)));toast('Data diunggah ke server');vAtur()}catch(e){KPI.fail(e)}};
  $('#an').onclick=()=>{const y=+$('#ny').value,k='kpi-driver-'+y;
   if(!(y>=2000&&y<=2100))return toast('Tahun tidak valid.');
-  try{if(localStorage.getItem(k)){if(confirm('Tahun '+y+' sudah ada. Buka tahun itu?'))location.search='?y='+y;return}}catch(e){}
+  try{if(localStorage.getItem(k)||KPI.years.includes(y)){if(confirm('Tahun '+y+' sudah ada. Buka tahun itu?'))location.search='?y='+y;return}}catch(e){}
   const from=+$('#cf').value;let b=null;
   if(from===CFG.year)b=S;else{try{b=JSON.parse(localStorage.getItem('kpi-driver-'+from))}catch(e){}}
   if(!b||!b.drivers)b=DEF;
   const ds={drivers:[...b.drivers],params:b.params.map(p=>({...p})),data:{}};
   try{localStorage.setItem(k,JSON.stringify(ds))}catch(e){return toast('Penyimpanan browser tidak tersedia.')}
-  location.search='?y='+y};
+  KPI.putConfig(y,ds).then(()=>{location.search='?y='+y},KPI.fail)};
  $('#ej').onclick=()=>dl('kpi-driver-'+CFG.year+'.json',JSON.stringify(S,null,2),'application/json');
  $('#ec').onclick=()=>{const h=['Driver','Bulan',...S.params.map(p=>p.name),'Skor akhir'];const rows=[h];S.drivers.forEach(d=>BLN.forEach((b,m)=>{const r=S.data[key(d,m)];if(r){const s=score(d,m);rows.push([d,b,...S.params.map(p=>r[p.id]??''),s==null?'':s.toFixed(2)])}}));dl('kpi-driver-'+CFG.year+'.csv',rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')};
  $('#ij').onclick=()=>$('#fi').click();
- $('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.drivers||!d.params||!d.data)throw 0;S=d;save();toast('Data diimpor');vAtur()}catch(x){toast('File tidak valid. Gunakan file hasil Ekspor JSON.')}})};
+ $('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.drivers||!d.params||!d.data)throw 0;S=d;save();toast('Data diimpor');KPI.run(KPI.pushAll(CFG.year,S,{replace:true}));vAtur()}catch(x){toast('File tidak valid. Gunakan file hasil Ekspor JSON.')}})};
  $('#sm').onclick=()=>{if(!confirm('Data contoh akan menimpa nilai Jan–Mar. Lanjutkan?'))return;let s=7;const rnd=()=>(s=(s*9301+49297)%233280)/233280;
-  S.drivers.forEach(d=>[0,1,2].forEach(m=>{S.data[key(d,m)]={absen:+(92+rnd()*8).toFixed(2),insiden:100,attitude:+(80+Math.round(rnd()*4)*2.5).toFixed(2),service:100,admin:+(70+Math.round(rnd()*4)*5).toFixed(2),mobil:+(80+Math.round(rnd()*2)*5).toFixed(2)}}));save();toast('Data contoh dimuat');vAtur()};
- $('#rs').onclick=()=>{if(confirm('Hapus semua penilaian? Tindakan ini tidak bisa dibatalkan.')){S.data={};save();toast('Semua data dihapus')}};
+  S.drivers.forEach(d=>[0,1,2].forEach(m=>{S.data[key(d,m)]={absen:+(92+rnd()*8).toFixed(2),insiden:100,attitude:+(80+Math.round(rnd()*4)*2.5).toFixed(2),service:100,admin:+(70+Math.round(rnd()*4)*5).toFixed(2),mobil:+(80+Math.round(rnd()*2)*5).toFixed(2)}}));save();toast('Data contoh dimuat');KPI.run(KPI.pushAll(CFG.year,S));vAtur()};
+ $('#rs').onclick=()=>{if(confirm('Hapus semua penilaian? Tindakan ini tidak bisa dibatalkan.')){S.data={};save();toast('Semua data dihapus');KPI.run(KPI.pushAll(CFG.year,S,{replace:true}))}};
 }
 
 function dl(n,c,t){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:t}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});
 $('#theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark'};
-function allYears(){const n=new Date().getFullYear(),ys=new Set([2024,2025,2026,2027,CFG.year,n,n+1]);
+function allYears(){const n=new Date().getFullYear(),ys=new Set([2024,2025,2026,2027,CFG.year,n,n+1,...((window.KPI&&KPI.years)||[])]);
  try{Object.keys(localStorage).forEach(k=>{const m=/^kpi-driver-(\d{4})$/.exec(k);if(m)ys.add(+m[1])})}catch(e){}
  return [...ys].sort()}
 function yearUI(){
@@ -215,8 +237,11 @@ function yearUI(){
  s.onchange=()=>{location.search='?y='+s.value};
  $('#ttl').textContent=$('#ttl').textContent.replace('2027',CFG.year);document.title=document.title.replace('2027',CFG.year);
  document.querySelectorAll('a[data-nav]').forEach(a=>a.href=a.dataset.nav+'?y='+CFG.year)}
-yearUI();
-render();
+function applyRole(){
+ if(KPI.role!=='admin'){const t=document.querySelector('nav [data-v=atur]');if(t)t.remove();document.querySelectorAll('a[data-nav="import.html"]').forEach(a=>a.remove())}}
+KPI.onRefresh=async()=>{await KPI.sync(CFG.year);S=load();yearUI();render()};
+KPI.gate({roles:['admin','pengisi'],redirect:{pelihat:'dashboard.html?y='+CFG.year}},async()=>{
+ await KPI.sync(CFG.year);S=load();applyRole();yearUI();render()});
 </script>
 </body>
 </html>

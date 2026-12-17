@@ -7,6 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="kpi-cloud.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#f2f3ee;--surface:#fff;--ink:#1f2620;--mute:#667064;--line:#d9dccf;--brand:#3f4a3c;--brand-ink:#f2f3ee;--amber:#e0a100;--ok:#1f5e33;--warn:#7a5a00;--bad:#8f2a1a;--na:#ebece6;
@@ -197,13 +201,17 @@ const dz=$('#drop');
 ['dragover','dragenter'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));
 ['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over')}));
 dz.addEventListener('drop',e=>add([...e.dataTransfer.files]));
-$('#go').onclick=()=>{
+$('#go').onclick=async()=>{
  const mode=document.querySelector('[name=mode]:checked').value;
- if(mode==='replace'&&!confirm('Semua penilaian pada tahun yang diimpor akan dihapus lalu diganti. Lanjutkan?'))return;
- try{const r=applyImport(files.map(f=>({...f,recs:f.recs.map(x=>({...x,year:x.year||f.year}))})),mode);
-  $('#res').innerHTML=`<div class="res"><b class="ok">Impor selesai.</b><ul>${Object.keys(r).sort().map(y=>`<li>${y}: ${r[y].n} penilaian${r[y].newDrivers?`, ${r[y].newDrivers} driver baru`:''}. <a href="dashboard.html?y=${y}">Dashboard ${y}</a> · <a href="index.html?y=${y}">Rekap ${y}</a></li>`).join('')}</ul></div>`;
-  files=[];$('#files').innerHTML='';$('#s2').hidden=true;$('#go').disabled=true}
- catch(e){$('#res').innerHTML='<div class="res bad">Gagal menyimpan ke browser. Pastikan penyimpanan browser tidak diblokir.</div>'}};
+ if(mode==='replace'&&!confirm('Semua penilaian pada tahun yang diimpor akan dihapus lalu diganti, juga di server. Lanjutkan?'))return;
+ $('#go').disabled=true;$('#res').innerHTML='<div class="res">Menyimpan ke server…</div>';
+ let r;
+ try{r=applyImport(files.map(f=>({...f,recs:f.recs.map(x=>({...x,year:x.year||f.year}))})),mode)}
+ catch(e){$('#res').innerHTML='<div class="res bad">Gagal menyimpan ke browser. Pastikan penyimpanan browser tidak diblokir.</div>';$('#go').disabled=false;return}
+ try{await Promise.all(Object.keys(r).map(y=>KPI.pushAll(+y,loadY(+y),{replace:mode==='replace'})))}
+ catch(e){$('#res').innerHTML='<div class="res bad">Data tersimpan di browser ini, tetapi <b>gagal dikirim ke server</b>: '+esc(e.code==='permission-denied'?'Anda tidak punya izin.':(e.message||e))+'. Periksa koneksi lalu impor ulang.</div>';$('#go').disabled=false;return}
+ $('#res').innerHTML=`<div class="res"><b class="ok">Impor selesai dan tersimpan di server.</b><ul>${Object.keys(r).sort().map(y=>`<li>${y}: ${r[y].n} penilaian${r[y].newDrivers?`, ${r[y].newDrivers} driver baru`:''}. <a href="dashboard.html?y=${y}">Dashboard ${y}</a> · <a href="index.html?y=${y}">Halaman input ${y}</a></li>`).join('')}</ul></div>`;
+ files=[];$('#files').innerHTML='';$('#s2').hidden=true};
 $('#tpl').onclick=()=>{
  if(typeof XLSX==='undefined')return alert('Pustaka Excel belum termuat.');
  const h=['Tahun','Driver','Bulan','Absen','Insiden','Attitude','Service excellent','Administrasi','Perawatan mobil'];
@@ -211,6 +219,7 @@ $('#tpl').onclick=()=>{
  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([h,[2025,'Acho','Jan',100,100,82.5,100,70,85],[2025,'Acho','Feb',100,100,80,100,80,80],[2025,'Erwin','Jan',95.24,100,85,100,85,80]]),'Data');
  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Petunjuk'],['Satu baris = satu driver dalam satu bulan.'],['Bulan: Jan–Des, nama lengkap, atau angka 1–12.'],['Nilai parameter berupa angka 0–100 (tanpa tanda %).'],['Hapus baris contoh sebelum mengisi data asli.'],['Bobot tiap parameter diambil dari pengaturan tahun tersebut di website.']]),'Petunjuk');
  XLSX.writeFile(wb,'template-impor-kpi-driver.xlsx')};
+KPI.gate({roles:['admin'],redirect:{pengisi:'index.html',pelihat:'dashboard.html'}},async()=>{await KPI.sync(null)});
 }
 </script>
 </body>
