@@ -190,7 +190,7 @@ function vAtur(){
   <div><label for="sr">Peran</label><select class="f" id="sr" style="width:140px"><option>pengisi</option><option>pelihat</option><option>admin</option></select></div>
   <button class="btn" id="sa" type="button">Tambah atau ubah</button></div></section>
  <section class="panel"><h2>Sinkronisasi server</h2><p class="hint" id="syn"></p><div class="acts"><button class="btn" id="up" type="button">Unggah data browser ini ke server</button></div></section>
- <section class="panel"><h2>Data</h2><p class="hint">Data tersimpan di browser ini saja. Ekspor JSON untuk cadangan atau untuk memindahkan data ke perangkat lain.</p>
+ <section class="panel"><h2>Data</h2><p class="hint">Data utama tersimpan di server dan disalin ke browser ini. Ekspor JSON untuk cadangan pribadi. Tombol Hapus semua data dan Impor JSON juga mengubah data di server.</p>
   <div class="acts"><button class="btn" id="ej" type="button">Ekspor JSON</button><button class="btn alt" id="ec" type="button">Ekspor CSV</button><button class="btn alt" id="ij" type="button">Impor JSON</button><button class="btn alt" id="sm" type="button">Muat data contoh</button><button class="btn danger" id="rs" type="button">Hapus semua data</button></div>
   <input type="file" id="fi" accept="application/json" hidden></section>`;
  $('#sw').onclick=()=>{S.params.forEach(p=>p.w=+$(`[data-w=${p.id}]`).value||0);save();toast('Bobot disimpan');KPI.run(KPI.putConfig(CFG.year,S));vAtur()};
