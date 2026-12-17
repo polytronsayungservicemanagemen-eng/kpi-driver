@@ -387,13 +387,15 @@ function pdfAllBulan(){
 
 function pdfDriverBulan(doc,n,first){
  if(!first)doc.addPage();
- const m=+P,sc=YM.map(i=>score(n,i)),a=sc[m],prev=m>0?sc[m-1]:null;
+ const m=+P,sc=YM.map(i=>score(n,i)),a=sc[m];
+ // Januari dibandingkan dengan Desember tahun sebelumnya
+ const py=m>0?CFG.year:CFG.year-1,pm=m>0?m-1:11,pds=m>0?S:loadYear(py),prev=pds?scoreIn(pds,n,pm):null,pn=BLNF[pm]+' '+py;
  const rk=byScore(m).filter(r=>r.a!=null),pos=rk.findIndex(r=>r.d===n),team=mean(rk.map(r=>r.a));
  pHead(doc,'KPI Driver '+perName()+': '+n,'Laporan penilaian perorangan bulanan');
  pBox(doc,14,24,64,'Skor akhir '+BLNF[m],r2(a)+'%');
  pBox(doc,81,24,64,'Peringkat (dari '+rk.length+' driver)','#'+(pos+1));
  pBox(doc,148,24,64,'Rata-rata tim bulan ini',r2(team)+'%');
- pBox(doc,215,24,68,m>0?'Poin dibanding '+BLNF[m-1]:'Poin dibanding bulan sebelumnya',prev==null?'-':sgn(a-prev));
+ pBox(doc,215,24,68,prev==null?'Data '+pn+' belum ada':'Poin dibanding '+pn+' ('+r2(prev)+'%)',prev==null?'-':sgn(a-prev));
  pH2(doc,'Tren skor '+CFG.year+' (lingkaran: '+BLNF[m]+')',14,48);pLine(doc,14,50,269,48,BLN,sc,true,m);
  const body=[],nums=[];
  S.params.forEach(p=>{const v=pv(n,p,m);body.push([p.name,p.w+'%',p2(v),r2(v*p.w/100),r2(p.w*(100-v)/100)]);nums.push([undefined,undefined,v])});
