@@ -168,7 +168,7 @@
           });
         };
 
-        // 2. Daftar Baru Email Kantor + Kirim Verifikasi Otomatis
+        // 2. Daftar Baru Email Kantor
         document.getElementById('kpi-reg').onclick = () => {
           const email = document.getElementById('kpi-em').value.trim().toLowerCase();
           const pass = document.getElementById('kpi-pw').value;
@@ -182,12 +182,10 @@
             return;
           }
           setLogin(Date.now());
-          auth.createUserWithEmailAndPassword(email, pass)
-            .then(cred => cred.user.sendEmailVerification())
-            .catch(e => {
-              clearLogin();
-              msgEl.textContent = errText(e);
-            });
+          auth.createUserWithEmailAndPassword(email, pass).catch(e => {
+            clearLogin();
+            msgEl.textContent = errText(e);
+          });
         };
 
         // 3. Reset Kata Sandi
@@ -211,25 +209,6 @@
             msgEl.textContent = m;
           });
         };
-        return;
-      }
-
-      // Cek apakah email sudah terverifikasi (wajib sesuai Firestore Rules)
-      if (!u.emailVerified) {
-        overlay(card('Verifikasi Email Diperlukan',
-          'Tautan verifikasi telah dikirim ke <b>' + esc(u.email) + '</b>.<br><br>Silakan buka kotak masuk (Inbox/Junk) email kantor Anda, klik tautan verifikasi tersebut, lalu klik tombol <b>Sudah Verifikasi</b> di bawah ini.',
-          '<button class="kpi-btn" id="kpi-chk" type="button">Sudah Verifikasi</button>' +
-          '<button class="kpi-btn alt" id="kpi-rsd" type="button">Kirim Ulang Email</button>' +
-          '<button class="kpi-btn alt" id="kpi-so" type="button">Keluar</button>'));
-        document.getElementById('kpi-chk').onclick = async () => {
-          await u.reload();
-          if (auth.currentUser && auth.currentUser.emailVerified) location.reload();
-          else K.toast('Email belum diverifikasi. Pastikan tautan di email sudah diklik.', true);
-        };
-        document.getElementById('kpi-rsd').onclick = () => {
-          u.sendEmailVerification().then(() => K.toast('Email verifikasi dikirim ulang'), K.fail);
-        };
-        document.getElementById('kpi-so').onclick = signOutAndReload;
         return;
       }
 
