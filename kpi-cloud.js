@@ -1,4 +1,4 @@
-/* KPI Driver: penyimpanan bersama dengan Firebase (login Google + Cloud Firestore).
+/* KPI Driver: penyimpanan bersama dengan Firebase (Login Email Kantor + Google + Cloud Firestore).
    Dipakai oleh index.html, dashboard.html, dan import.html.
    Konfigurasi di bawah bersifat publik. Keamanan data dijaga oleh aturan di firestore.rules. */
 (function () {
@@ -11,6 +11,7 @@
     messagingSenderId: '11078701068',
     appId: '1:11078701068:web:29a326fffc9a91bf275e29'
   };
+  const CORP_DOMAIN = '@polytron.co.id';
   const ROLES = ['admin', 'pengisi', 'pelihat'];
   const DEFP = [
     { id: 'absen', name: 'Absen', desc: '100% on time', w: 15 },
@@ -37,15 +38,22 @@
     const c = (e && e.code) || '';
     if (c === 'permission-denied' || c === 'firestore/permission-denied') return 'Anda tidak punya izin untuk tindakan ini.';
     if (c === 'unavailable' || c === 'firestore/unavailable') return 'Tidak ada koneksi ke server. Periksa internet lalu coba lagi.';
+    if (c === 'auth/invalid-email') return 'Format alamat email tidak valid.';
+    if (c === 'auth/user-not-found' || c === 'auth/wrong-password' || c === 'auth/invalid-credential') return 'Email atau kata sandi salah. Jika belum punya akun, klik Daftar Baru.';
+    if (c === 'auth/email-already-in-use') return 'Email ini sudah terdaftar. Silakan langsung klik Masuk.';
+    if (c === 'auth/weak-password') return 'Kata sandi terlalu lemah (minimal 6 karakter).';
+    if (c === 'auth/too-many-requests') return 'Terlalu banyak percobaan. Tunggu beberapa saat lalu coba lagi.';
     return (e && e.message) || String(e);
   }
 
   /* ---------- tampilan: layar login, toast, lencana pengguna ---------- */
-  const CSS = '#kpi-ov{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:var(--bg,#fafafa);color:var(--ink,#1a1a1d);font:16px/1.5 var(--b,system-ui,sans-serif)}#kpi-ov[hidden]{display:none}' +
+  const CSS = '#kpi-ov{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:var(--bg,#fafafa);color:var(--ink,#1a1a1d);font:16px/1.5 var(--b,system-ui,sans-serif);overflow-y:auto}#kpi-ov[hidden]{display:none}' +
     '.kpi-card{max-width:430px;width:100%;background:var(--surface,#fff);border:1px solid var(--line,#e6e6ea);border-radius:12px;padding:26px;text-align:center}' +
     '.kpi-card h2{margin:0 0 8px;font:700 24px var(--h,system-ui,sans-serif)}.kpi-card p{margin:0 0 14px}' +
     '.kpi-btn{background:var(--brand,#ee1b24);color:var(--brand-ink,#fff);border:0;border-radius:6px;padding:11px 18px;cursor:pointer;font:600 15px var(--b,system-ui,sans-serif);margin:3px}' +
-    '.kpi-btn.alt{background:none;color:inherit;border:1px solid var(--line,#e6e6ea)}.kpi-note{color:var(--mute,#6a6a73);font-size:14px}.kpi-bad{color:#b3402e;font-size:14px}' +
+    '.kpi-btn.alt{background:none;color:inherit;border:1px solid var(--line,#e6e6ea)}.kpi-note{color:var(--mute,#6a6a73);font-size:14px}.kpi-bad{color:#b3402e;font-size:14px;margin-top:10px}' +
+    '.kpi-inp{width:100%;padding:10px 12px;margin-bottom:10px;border:1px solid var(--line,#e6e6ea);border-radius:6px;background:var(--bg,#fafafa);color:inherit;font:15px var(--b,system-ui,sans-serif)}' +
+    '.kpi-div{display:flex;align-items:center;gap:10px;margin:16px 0;color:var(--mute,#6a6a73);font-size:13px}.kpi-div::before,.kpi-div::after{content:"";flex:1;height:1px;background:var(--line,#e6e6ea)}' +
     '.kpi-badge{display:inline-flex;gap:6px;align-items:center;font-size:13px}.kpi-badge>span{opacity:.85}' +
     '.kpi-toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:10000;max-width:92vw;background:#1a1a1d;color:#fff;padding:10px 16px;border-radius:8px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)}.kpi-toast.bad{background:#a3121a}.kpi-logo{height:64px;width:auto;display:block;margin:0 auto 12px}' +
     '#kpi-warn{position:fixed;left:0;right:0;top:0;z-index:10001;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 14px;background:var(--brand,#ee1b24);color:#fff;font:600 14px/1.4 system-ui,sans-serif}' +
@@ -108,7 +116,6 @@
     tick();
   }
 
-
   function badge() {
     const t = document.querySelector('.tools'); if (!t) return;
     const w = document.createElement('span'); w.className = 'kpi-badge';
@@ -131,8 +138,68 @@
       if (!u) {
         let note = '';
         try { if (sessionStorage.getItem('kpi-expired')) { note = '<p class="kpi-note">Sesi berakhir karena sudah lebih dari ' + fmtDur(K.sessionMs) + '. Silakan masuk kembali.</p>'; sessionStorage.removeItem('kpi-expired'); } } catch (e) { /* abaikan */ }
-        overlay(card('KPI DRIVER <span style="color:var(--brand,#ee1b24)">POLYTRON</span>', 'Masuk dengan akun Google yang sudah didaftarkan oleh admin.',
-          note + '<button class="kpi-btn" id="kpi-in" type="button">Masuk dengan Google</button><p class="kpi-bad" id="kpi-msg"></p>'));
+        overlay(card('KPI DRIVER <span style="color:var(--brand,#ee1b24)">POLYTRON</span>', 'Masuk menggunakan email kantor (<b>' + CORP_DOMAIN + '</b>) yang sudah didaftarkan admin.',
+          note +
+          '<form id="kpi-ef" style="text-align:left">' +
+            '<input class="kpi-inp" type="email" id="kpi-em" placeholder="nama' + CORP_DOMAIN + '" required>' +
+            '<input class="kpi-inp" type="password" id="kpi-pw" placeholder="Kata sandi (minimal 6 karakter)" required>' +
+            '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">' +
+              '<button class="kpi-btn" type="submit" style="flex:1">Masuk</button>' +
+              '<button class="kpi-btn alt" type="button" id="kpi-reg" style="flex:1">Daftar Baru</button>' +
+            '</div>' +
+          '</form>' +
+          '<div style="margin-top:8px"><button type="button" id="kpi-rst" style="background:none;border:0;color:var(--mute,#6a6a73);font-size:13px;cursor:pointer;text-decoration:underline">Lupa kata sandi?</button></div>' +
+          '<div class="kpi-div">atau khusus admin</div>' +
+          '<button class="kpi-btn alt" id="kpi-in" type="button" style="width:100%">Masuk dengan Google</button>' +
+          '<p class="kpi-bad" id="kpi-msg"></p>'));
+
+        const msgEl = document.getElementById('kpi-msg');
+
+        // 1. Login Email & Password
+        document.getElementById('kpi-ef').onsubmit = ev => {
+          ev.preventDefault();
+          const email = document.getElementById('kpi-em').value.trim().toLowerCase();
+          const pass = document.getElementById('kpi-pw').value;
+          msgEl.textContent = '';
+          setLogin(Date.now());
+          auth.signInWithEmailAndPassword(email, pass).catch(e => {
+            clearLogin();
+            msgEl.textContent = errText(e);
+          });
+        };
+
+        // 2. Daftar Baru Email Kantor + Kirim Verifikasi Otomatis
+        document.getElementById('kpi-reg').onclick = () => {
+          const email = document.getElementById('kpi-em').value.trim().toLowerCase();
+          const pass = document.getElementById('kpi-pw').value;
+          msgEl.textContent = '';
+          if (!email.endsWith(CORP_DOMAIN)) {
+            msgEl.textContent = 'Pendaftaran khusus menggunakan email kantor (' + CORP_DOMAIN + ').';
+            return;
+          }
+          if (pass.length < 6) {
+            msgEl.textContent = 'Buat kata sandi minimal 6 karakter.';
+            return;
+          }
+          setLogin(Date.now());
+          auth.createUserWithEmailAndPassword(email, pass)
+            .then(cred => cred.user.sendEmailVerification())
+            .catch(e => {
+              clearLogin();
+              msgEl.textContent = errText(e);
+            });
+        };
+
+        // 3. Reset Kata Sandi
+        document.getElementById('kpi-rst').onclick = () => {
+          const email = document.getElementById('kpi-em').value.trim().toLowerCase();
+          if (!email) { msgEl.textContent = 'Ketik alamat email Anda di kolom atas terlebih dahulu.'; return; }
+          auth.sendPasswordResetEmail(email)
+            .then(() => { K.toast('Link reset kata sandi dikirim ke ' + email); })
+            .catch(e => { msgEl.textContent = errText(e); });
+        };
+
+        // 4. Login Google (Admin)
         document.getElementById('kpi-in').onclick = () => {
           setLogin(Date.now());
           auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => {
@@ -141,11 +208,31 @@
               : c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request' ? 'Jendela login ditutup sebelum selesai.'
               : c === 'auth/unauthorized-domain' ? 'Alamat situs ini belum diizinkan di Firebase (Authentication, Settings, Authorized domains).'
               : errText(e);
-            document.getElementById('kpi-msg').textContent = m;
+            msgEl.textContent = m;
           });
         };
         return;
       }
+
+      // Cek apakah email sudah terverifikasi (wajib sesuai Firestore Rules)
+      if (!u.emailVerified) {
+        overlay(card('Verifikasi Email Diperlukan',
+          'Tautan verifikasi telah dikirim ke <b>' + esc(u.email) + '</b>.<br><br>Silakan buka kotak masuk (Inbox/Junk) email kantor Anda, klik tautan verifikasi tersebut, lalu klik tombol <b>Sudah Verifikasi</b> di bawah ini.',
+          '<button class="kpi-btn" id="kpi-chk" type="button">Sudah Verifikasi</button>' +
+          '<button class="kpi-btn alt" id="kpi-rsd" type="button">Kirim Ulang Email</button>' +
+          '<button class="kpi-btn alt" id="kpi-so" type="button">Keluar</button>'));
+        document.getElementById('kpi-chk').onclick = async () => {
+          await u.reload();
+          if (auth.currentUser && auth.currentUser.emailVerified) location.reload();
+          else K.toast('Email belum diverifikasi. Pastikan tautan di email sudah diklik.', true);
+        };
+        document.getElementById('kpi-rsd').onclick = () => {
+          u.sendEmailVerification().then(() => K.toast('Email verifikasi dikirim ulang'), K.fail);
+        };
+        document.getElementById('kpi-so').onclick = signOutAndReload;
+        return;
+      }
+
       const t0 = getLogin();
       if (t0 && Date.now() - t0 > K.sessionMs) { expire(); return; }
       if (!t0) setLogin(Date.now());
@@ -174,7 +261,6 @@
     K.years = s.docs.map(d => +d.id).filter(n => n >= 2000).sort((a, b) => a - b);
     return K.years;
   };
-  // Hanya menimpa cache bila tahun itu sudah ada di server. Data yang baru ada di browser tidak disentuh.
   K.hydrate = async y => {
     const yr = await db.doc('years/' + y).get(); if (!yr.exists) return false;
     const c = yr.data(), s = await db.collection('years/' + y + '/scores').get(), data = {};
