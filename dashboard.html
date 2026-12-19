@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dashboard KPI Driver 2027</title>
+<title>Dashboard KPI Driver Polytron 2027</title>
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ee1b24">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
@@ -13,12 +16,10 @@
 <script src="kpi-cloud.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<script>try{var t=localStorage.getItem("kpi-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
-:root{--bg:#f2f3ee;--surface:#fff;--ink:#1f2620;--mute:#667064;--line:#d9dccf;--brand:#3f4a3c;--brand-ink:#f2f3ee;--amber:#e0a100;
---gc:#2e7d4f;--yc:#d9a400;--rc:#b3402e;--na:#ebece6;--g:#d6ecd9;--gt:#1f5e33;--y:#fbefc2;--yt:#7a5a00;--r:#f6d4cd;--rt:#8f2a1a;--nat:#8a9186;
---h:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--b:'Figtree','Segoe UI',system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#151a15;--surface:#1e251e;--ink:#e9ece4;--mute:#9aa496;--line:#323c31;--brand:#4d5b49;--gc:#5ec080;--yc:#f0cf68;--rc:#ee8d7b;--na:#232a23;--g:#1d3b25;--gt:#9fd9b0;--y:#40350f;--yt:#f0cf68;--r:#4a211b;--rt:#f1a698;--nat:#7c867a}}
-:root[data-theme=dark]{--bg:#151a15;--surface:#1e251e;--ink:#e9ece4;--mute:#9aa496;--line:#323c31;--brand:#4d5b49;--gc:#5ec080;--yc:#f0cf68;--rc:#ee8d7b;--na:#232a23;--g:#1d3b25;--gt:#9fd9b0;--y:#40350f;--yt:#f0cf68;--r:#4a211b;--rt:#f1a698;--nat:#7c867a}
+:root{--bg:#fafafa;--surface:#fff;--ink:#1a1a1d;--mute:#6a6a73;--line:#e6e6ea;--brand:#ee1b24;--brand-ink:#fff;--amber:#e0a100;--chart:#2b2b31;--g:#d6ecd9;--gt:#1f5e33;--y:#fbefc2;--yt:#7a5a00;--r:#fadad8;--rt:#a3121a;--na:#f0f0f2;--nat:#8b8b94;--gc:#2e7d4f;--yc:#d9a400;--rc:#c62828;--h:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--b:'Figtree','Segoe UI',system-ui,sans-serif}
+:root[data-theme=dark]{--bg:#121214;--surface:#1c1c1f;--ink:#f2f2f4;--mute:#a1a1aa;--line:#343439;--brand:#f0424a;--brand-ink:#fff;--chart:#e8e8ec;--g:#1d3b25;--gt:#9fd9b0;--y:#40350f;--yt:#f0cf68;--r:#4a1d1f;--rt:#f4a3a6;--na:#26262a;--nat:#7d7d86;--gc:#5ec080;--yc:#f0cf68;--rc:#f0767b;}
 *{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--b);padding-top:env(safe-area-inset-top,0px)}
 h1,h2{font-family:var(--h);margin:0;letter-spacing:-.01em}
@@ -75,13 +76,38 @@ tr.row{cursor:pointer}tr.row:hover td{background:var(--na)}
 .sel{padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);min-width:200px}
 .panel+.panel{margin-top:20px}.grid+.panel,.panel+.grid{margin-top:20px}
 @media (max-width:420px){.grid{grid-template-columns:1fr}}
+
+/* ===== Tema Polytron: putih dan merah ===== */
+header{background:var(--surface);color:var(--ink);border-top:6px solid var(--brand);border-bottom:1px solid var(--line)}
+.top{align-items:center;padding:16px 0 12px}
+.brandbar{display:flex;align-items:center;gap:14px;min-width:0}
+.logo{height:56px;width:auto;display:block;flex:none}
+.top h1{font-size:clamp(19px,3.2vw,31px);line-height:1.12;letter-spacing:.01em}
+.pt{color:var(--brand)}
+.top p{margin:4px 0 0;color:var(--mute);opacity:1;font-size:14px;max-width:60ch}
+.lane{display:none}
+nav{padding-top:0}
+nav button[aria-selected=true]{border-color:var(--brand);color:var(--brand)}
+.tools select,.tools button,.tools a{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.tools select:hover,.tools button:hover,.tools a:hover{border-color:var(--brand);color:var(--brand)}
+.tools option{color:var(--ink);background:var(--surface)}
+.panel h2{padding-left:10px;border-left:4px solid var(--brand)}
+.stat{border-top:3px solid var(--brand)}
+th small{display:block;font-weight:400;font-size:11px;color:var(--mute)}
+main.wrap{padding-top:24px;padding-bottom:64px}
+.tools button,.tools select,.tools a{border-radius:6px;padding:6px 10px;font-size:14px;line-height:1.4;cursor:pointer}
+.stat b span{font-size:inherit;color:inherit}
+.stat b .up{color:var(--gc,#2e7d4f)}.stat b .down{color:var(--rc,#c62828)}
+.scroll svg,section.panel>svg{max-width:760px}
+.panel+.stats{margin-top:20px}
+@media (max-width:560px){.logo{height:44px}.brandbar{gap:10px}}
 </style>
 </head>
 <body>
 <header>
  <div class="wrap">
   <div class="top">
-   <div><h1 id="ttl">Dashboard KPI Driver 2027</h1><p id="upd">Memuat data…</p></div>
+   <div class="brandbar"><img class="logo" src="logo.png" alt="Logo Polytron"><div><h1 id="ttl">KPI DRIVER <span class="pt">POLYTRON</span> <span id="ttl-y">2027</span></h1><p id="upd">Memuat data…</p></div></div>
    <div class="tools">
     <label for="per" style="position:absolute;left:-9999px">Periode</label>
     <select id="per"></select>
@@ -196,7 +222,7 @@ function detail(){
   <div class="scroll"><svg viewBox="0 0 ${W} ${H}" style="min-width:420px" role="img" aria-label="Grafik skor bulanan ${esc(sel)}">
   ${[80,85,90,95,100].map(v=>`<line x1="${L}" x2="${W-8}" y1="${ys(v)}" y2="${ys(v)}" stroke="${v===CFG.good?'var(--amber)':'var(--line)'}" ${v===CFG.good?'stroke-dasharray="6 5"':''}/><text x="${L-6}" y="${ys(v)+4}" text-anchor="end">${v}</text>`).join('')}
   ${BLN.map((b,m)=>`<text x="${xs(m)}" y="${H-6}" text-anchor="middle">${b}</text>`).join('')}
-  ${path?`<path d="${path}" fill="none" stroke="var(--brand)" stroke-width="2.5"/>`:''}
+  ${path?`<path d="${path}" fill="none" stroke="var(--chart)" stroke-width="2.5"/>`:''}
   ${sc.map((v,m)=>v==null?'':`<circle cx="${xs(m)}" cy="${ys(v)}" r="${isM()&&m===+P?8:4.5}" fill="${col(v)}"><title>${BLN[m]}: ${fmt(v)}</title></circle>`).join('')}
   </svg></div>
   <div class="scroll" style="margin-top:14px"><table><thead><tr><th>Parameter (bobot)</th>${cols.map(m=>`<th>${BLN[m]}</th>`).join('')}</tr></thead><tbody>
@@ -220,7 +246,7 @@ function trend(){
  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tren skor rata-rata tim per bulan">`+
   [80,85,90,95,100].map(n=>`<line x1="${L}" x2="${W-8}" y1="${ys(n)}" y2="${ys(n)}" stroke="${n===CFG.good?'var(--amber)':'var(--line)'}" ${n===CFG.good?'stroke-dasharray="6 4"':''}/><text x="${L-6}" y="${ys(n)+4}" text-anchor="end">${n}</text>`).join('')+
   BLN.map((b,m)=>`<text x="${xs(m)}" y="${H-6}" text-anchor="middle">${b}</text>`).join('')+
-  `<path d="${path}" fill="none" stroke="var(--brand)" stroke-width="2.5"/>`+
+  `<path d="${path}" fill="none" stroke="var(--chart)" stroke-width="2.5"/>`+
   v.map((n,m)=>n==null?'':`<circle cx="${xs(m)}" cy="${ys(n)}" r="${isM()&&m===+P?8:4.5}" fill="${col(n)}"><title>${BLN[m]}: ${fmt(n)}</title></circle>`).join('')+'</svg>';
 }
 
@@ -289,7 +315,7 @@ function yearChart(ys){
  const path=ys.map((a,i)=>(i?'L':'M')+xs(i)+' '+yy(a.team)).join('');
  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Rata-rata tim per tahun">`+
   [80,85,90,95,100].map(v=>`<line x1="${L}" x2="${W-8}" y1="${yy(v)}" y2="${yy(v)}" stroke="${v===CFG.good?'var(--amber)':'var(--line)'}" ${v===CFG.good?'stroke-dasharray="6 4"':''}/><text x="${L-6}" y="${yy(v)+4}" text-anchor="end">${v}</text>`).join('')+
-  `<path d="${path}" fill="none" stroke="var(--brand)" stroke-width="2.5"/>`+
+  `<path d="${path}" fill="none" stroke="var(--chart)" stroke-width="2.5"/>`+
   ys.map((a,i)=>`<circle cx="${xs(i)}" cy="${yy(a.team)}" r="5.5" fill="${col(a.team)}"><title>${a.y}: ${fmt(a.team)}</title></circle><text class="n" x="${xs(i)}" y="${yy(a.team)-11}" text-anchor="middle">${r2(a.team)}</text><text x="${xs(i)}" y="${H-8}" text-anchor="middle">${a.y}</text>`).join('')+'</svg>'}
 
 /* ===================== PDF ===================== */
@@ -302,11 +328,13 @@ function pdfDoc(){
  const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});
  if(!doc.autoTable){alert('Pustaka tabel PDF gagal dimuat. Muat ulang halaman.');return null}
  return doc}
+const PDF_LOGO='data:image/png;base64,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';
 function pHead(doc,title,sub){
- doc.setFillColor(63,74,60);doc.rect(0,0,297,18,'F');doc.setTextColor(242,243,238);
- doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(title,14,10.5);
- doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text(sub,14,15.2);
- doc.setFillColor(224,161,0);doc.rect(0,18,297,1.2,'F');doc.setTextColor(31,38,32)}
+ doc.setFillColor(238,27,36);doc.rect(0,0,297,2.4,'F');
+ try{doc.addImage(PDF_LOGO,'PNG',14,5.2,8.6,13.1)}catch(e){}
+ doc.setTextColor(26,26,29);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(title,27,11);
+ doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(106,106,115);doc.text(sub,27,16);
+ doc.setFillColor(238,27,36);doc.rect(0,20.2,297,.8,'F');doc.setTextColor(26,26,29)}
 function pFinish(doc,name){
  const n=doc.getNumberOfPages(),dt=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
  for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(7.5);doc.setTextColor(120);doc.setFont('helvetica','normal');
@@ -314,10 +342,10 @@ function pFinish(doc,name){
   doc.text('Halaman '+i+' dari '+n,283,204,{align:'right'})}
  doc.save(name)}
 function pBox(doc,x,y,w,label,val){
- doc.setDrawColor(217,220,207);doc.setLineWidth(.3);doc.roundedRect(x,y,w,17,1.5,1.5,'S');
- doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(31,38,32);doc.text(String(val),x+3,y+8);
- doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(102,112,100);doc.text(label,x+3,y+13.5)}
-function pH2(doc,t,x,y){doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(31,38,32);doc.text(t,x,y);doc.setFont('helvetica','normal')}
+ doc.setDrawColor(230,230,234);doc.setLineWidth(.3);doc.roundedRect(x,y,w,17,1.5,1.5,'S');
+ doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(26,26,29);doc.text(String(val),x+3,y+8);
+ doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(106,106,115);doc.text(label,x+3,y+13.5)}
+function pH2(doc,t,x,y){doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(26,26,29);doc.text(t,x,y);doc.setFont('helvetica','normal')}
 function pLine(doc,x,y,w,h,labels,vals,showVal,hl){
  const lo=80,hi=100,L=x+9,R=x+w-4,T=y+3,B=y+h-7,n=labels.length,
   xv=i=>n===1?(L+R)/2:L+6+i*((R-L-12)/(n-1)),yv=v=>T+(hi-Math.min(hi,Math.max(lo,v)))/(hi-lo)*(B-T);
@@ -326,14 +354,14 @@ function pLine(doc,x,y,w,h,labels,vals,showVal,hl){
   if(v===CFG.good)doc.setLineDashPattern([1.5,1.2],0);doc.line(L,yv(v),R,yv(v));doc.setLineDashPattern([],0);
   doc.setTextColor(120);doc.text(String(v),L-2,yv(v)+1,{align:'right'})});
  labels.forEach((t,i)=>{doc.setTextColor(120);doc.text(String(t),xv(i),B+4.5,{align:'center'})});
- let prev=null;doc.setDrawColor(63,74,60);doc.setLineWidth(.6);
+ let prev=null;doc.setDrawColor(43,43,49);doc.setLineWidth(.6);
  vals.forEach((v,i)=>{if(v==null)return;const p=[xv(i),yv(v)];if(prev)doc.line(prev[0],prev[1],p[0],p[1]);prev=p});
  vals.forEach((v,i)=>{if(v==null)return;const t=tint(v)[1];doc.setFillColor(t[0],t[1],t[2]);doc.setDrawColor(255,255,255);doc.setLineWidth(.3);doc.circle(xv(i),yv(v),1.3,'FD');if(i===hl){doc.setDrawColor(224,161,0);doc.setLineWidth(.6);doc.circle(xv(i),yv(v),2.4,'S')}
-  if(showVal){doc.setTextColor(31,38,32);doc.setFontSize(8);doc.text(r2(v),xv(i),yv(v)-2.6,{align:'center'})}})}
+  if(showVal){doc.setTextColor(26,26,29);doc.setFontSize(8);doc.text(r2(v),xv(i),yv(v)-2.6,{align:'center'})}})}
 function pTable(doc,head,rows,nums,y,o){o=o||{};
  doc.autoTable({startY:y,head:[head],body:rows,theme:'grid',margin:{left:14,right:14},
-  styles:{fontSize:o.fs||8,cellPadding:o.pad||1.7,halign:'center',valign:'middle',lineColor:[217,220,207],lineWidth:.1,textColor:[31,38,32]},
-  headStyles:{fillColor:[63,74,60],textColor:[242,243,238],fontStyle:'bold'},
+  styles:{fontSize:o.fs||8,cellPadding:o.pad||1.7,halign:'center',valign:'middle',lineColor:[230,230,234],lineWidth:.1,textColor:[26,26,29]},
+  headStyles:{fillColor:[238,27,36],textColor:[255,255,255],fontStyle:'bold'},
   columnStyles:{0:{halign:'left',fontStyle:'bold',cellWidth:o.c0||36}},
   didParseCell:x=>{if(x.section!=='body')return;const v=(nums[x.row.index]||[])[x.column.index];
    if(v!==undefined){const t=tint(v);x.cell.styles.fillColor=t[0];x.cell.styles.textColor=t[1]}
@@ -361,7 +389,7 @@ const perFile=()=>isM()?BLNF[+P]+'-'+CFG.year:CFG.year;
 function pdfAllBulan(){
  const doc=pdfDoc();if(!doc)return;
  const m=+P,rows=byScore(m),done=rows.filter(r=>r.a!=null),low=done.filter(r=>r.a<CFG.ok),team=mean(done.map(r=>r.a));
- pHead(doc,'Laporan KPI Driver '+perName(),'Rekap bulanan seluruh driver');
+ pHead(doc,'Laporan KPI Driver Polytron '+perName(),'Rekap bulanan seluruh driver');
  pBox(doc,14,24,64,'Rata-rata skor tim',r2(team)+'%');
  pBox(doc,81,24,64,'Tertinggi: '+done[0].d,r2(done[0].a)+'%');
  pBox(doc,148,24,64,'Terendah: '+done[done.length-1].d,r2(done[done.length-1].a)+'%');
@@ -370,17 +398,17 @@ function pdfAllBulan(){
  const body=[],nums=[];
  rows.forEach(r=>{const v=S.params.map(p=>pv(r.d,p,m));body.push([r.d,...v.map(p2),p2(r.a)]);nums.push([undefined,...v,r.a])});
  pTable(doc,['Driver',...S.params.map(p=>p.name+' ('+p.w+'%)'),'Skor akhir'],body,nums,50,{c0:30,fs:8});
- doc.addPage();pHead(doc,'Laporan KPI Driver '+perName(),'Posisi bulan ini, sumber kehilangan skor, dan driver perlu perhatian');
+ doc.addPage();pHead(doc,'Laporan KPI Driver Polytron '+perName(),'Posisi bulan ini, sumber kehilangan skor, dan driver perlu perhatian');
  pH2(doc,'Tren skor tim '+CFG.year+' (lingkaran: '+BLNF[m]+')',14,28);
  pLine(doc,14,30,135,72,BLN,YM.map(i=>mean(S.drivers.map(n=>score(n,i)).filter(x=>x!=null))),false,m);
  pH2(doc,'Dari mana skor hilang (poin dari skor 100)',160,28);
  const L=loss(done.map(r=>r.d),[m]).sort((x,y)=>y.lost-x.lost),mx=Math.max(...L.map(l=>l.lost),.01);
  L.forEach((l,i)=>{const y=36+i*10.5,w=l.lost/mx*55,t=l.lost<.5?PC.g:l.lost<1.5?PC.y:PC.r;
-  doc.setFontSize(8);doc.setTextColor(31,38,32);doc.text(l.p.name+' ('+l.p.w+'%)',160,y+4);
+  doc.setFontSize(8);doc.setTextColor(26,26,29);doc.text(l.p.name+' ('+l.p.w+'%)',160,y+4);
   doc.setFillColor(t[0][0],t[0][1],t[0][2]);doc.setDrawColor(t[1][0],t[1][1],t[1][2]);doc.setLineWidth(.2);doc.rect(205,y,Math.max(w,.8),5,'FD');
-  doc.setTextColor(102,112,100);doc.text((l.lost<.005?'0.00':'-'+r2(l.lost))+' poin, rata-rata '+l.a.toFixed(1)+'%',207+Math.max(w,.8),y+4)});
+  doc.setTextColor(106,106,115);doc.text((l.lost<.005?'0.00':'-'+r2(l.lost))+' poin, rata-rata '+l.a.toFixed(1)+'%',207+Math.max(w,.8),y+4)});
  pH2(doc,'Perlu perhatian (di bawah '+CFG.ok+'%)',14,116);
- doc.setFontSize(9);doc.setTextColor(31,38,32);
+ doc.setFontSize(9);doc.setTextColor(26,26,29);
  if(!low.length)doc.text('Tidak ada driver di bawah '+CFG.ok+'% pada '+perName()+'.',14,124);
  else low.forEach((r,i)=>{const w=loss([r.d],[m]).sort((x,y)=>y.lost-x.lost)[0];doc.text(r.d+': '+r2(r.a)+'%'+(w?'  |  paling menurunkan skor: '+w.p.name+' (-'+r2(w.lost)+' poin)':''),14,124+i*6.5)});
  pFinish(doc,`KPI-Driver-${perFile()}-menyeluruh.pdf`)}
@@ -391,7 +419,7 @@ function pdfDriverBulan(doc,n,first){
  // Januari dibandingkan dengan Desember tahun sebelumnya
  const py=m>0?CFG.year:CFG.year-1,pm=m>0?m-1:11,pds=m>0?S:loadYear(py),prev=pds?scoreIn(pds,n,pm):null,pn=BLNF[pm]+' '+py;
  const rk=byScore(m).filter(r=>r.a!=null),pos=rk.findIndex(r=>r.d===n),team=mean(rk.map(r=>r.a));
- pHead(doc,'KPI Driver '+perName()+': '+n,'Laporan penilaian perorangan bulanan');
+ pHead(doc,'KPI Driver Polytron '+perName()+': '+n,'Laporan penilaian perorangan bulanan');
  pBox(doc,14,24,64,'Skor akhir '+BLNF[m],r2(a)+'%');
  pBox(doc,81,24,64,'Peringkat (dari '+rk.length+' driver)','#'+(pos+1));
  pBox(doc,148,24,64,'Rata-rata tim bulan ini',r2(team)+'%');
@@ -405,7 +433,7 @@ function pdfDriverBulan(doc,n,first){
 function pdfAll(){
  const doc=pdfDoc();if(!doc)return;
  const rows=S.drivers.map(n=>({n,a:yAvg(n),k:YM.filter(m=>score(n,m)!=null).length})).sort((x,y)=>(y.a??-1)-(x.a??-1)),done=rows.filter(r=>r.a!=null);
- pHead(doc,'Laporan KPI Driver '+CFG.year,'Rekap menyeluruh seluruh driver');
+ pHead(doc,'Laporan KPI Driver Polytron '+CFG.year,'Rekap menyeluruh seluruh driver');
  const team=mean(done.map(r=>r.a)),low=done.filter(r=>r.a<CFG.ok),filled=rows.reduce((s,r)=>s+r.k,0);
  pBox(doc,14,24,64,'Rata-rata skor tim',done.length?r2(team)+'%':'-');
  pBox(doc,81,24,64,'Tertinggi'+(done.length?': '+done[0].n:''),done.length?r2(done[0].a)+'%':'-');
@@ -415,17 +443,17 @@ function pdfAll(){
  const head=['Driver',...BLN,'Rata-rata'],body=[],nums=[];
  rows.forEach(r=>{const sc=YM.map(m=>score(r.n,m));body.push([r.n,...sc.map(p2),p2(r.a)]);nums.push([undefined,...sc,r.a])});
  pTable(doc,head,body,nums,50,{c0:30,fs:8});
- doc.addPage();pHead(doc,'Laporan KPI Driver '+CFG.year,'Tren tim, sumber kehilangan skor, dan driver perlu perhatian');
+ doc.addPage();pHead(doc,'Laporan KPI Driver Polytron '+CFG.year,'Tren tim, sumber kehilangan skor, dan driver perlu perhatian');
  pH2(doc,'Tren skor tim per bulan',14,28);
  pLine(doc,14,30,135,72,BLN,YM.map(m=>mean(S.drivers.map(n=>score(n,m)).filter(x=>x!=null))),false);
  pH2(doc,'Dari mana skor hilang (poin dari skor 100)',160,28);
  const L=loss(done.map(r=>r.n),YM).sort((x,y)=>y.lost-x.lost),mx=Math.max(...L.map(l=>l.lost),.01);
  L.forEach((l,i)=>{const y=36+i*10.5,w=l.lost/mx*55,t=l.lost<.5?PC.g:l.lost<1.5?PC.y:PC.r;
-  doc.setFontSize(8);doc.setTextColor(31,38,32);doc.text(l.p.name+' ('+l.p.w+'%)',160,y+4);
+  doc.setFontSize(8);doc.setTextColor(26,26,29);doc.text(l.p.name+' ('+l.p.w+'%)',160,y+4);
   doc.setFillColor(t[0][0],t[0][1],t[0][2]);doc.setDrawColor(t[1][0],t[1][1],t[1][2]);doc.setLineWidth(.2);doc.rect(205,y,Math.max(w,.8),5,'FD');
-  doc.setTextColor(102,112,100);doc.text((l.lost<.005?'0.00':'-'+r2(l.lost))+' poin, rata-rata '+l.a.toFixed(1)+'%',207+Math.max(w,.8),y+4)});
+  doc.setTextColor(106,106,115);doc.text((l.lost<.005?'0.00':'-'+r2(l.lost))+' poin, rata-rata '+l.a.toFixed(1)+'%',207+Math.max(w,.8),y+4)});
  pH2(doc,'Perlu perhatian (rata-rata di bawah '+CFG.ok+'%)',14,116);
- doc.setFontSize(9);doc.setTextColor(31,38,32);
+ doc.setFontSize(9);doc.setTextColor(26,26,29);
  if(!low.length)doc.text('Tidak ada driver di bawah '+CFG.ok+'% pada tahun '+CFG.year+'.',14,124);
  else low.forEach((r,i)=>{const w=loss([r.n],YM).sort((x,y)=>y.lost-x.lost)[0];doc.text(r.n+': '+r2(r.a)+'%'+(w?'  |  paling menurunkan skor: '+w.p.name+' (-'+r2(w.lost)+' poin)':''),14,124+i*6.5)});
  pFinish(doc,`KPI-Driver-${CFG.year}-menyeluruh.pdf`)}
@@ -435,7 +463,7 @@ function pdfDriver(doc,n,first){
  const sc=YM.map(m=>score(n,m)),a=yAvg(n),k=sc.filter(x=>x!=null).length;
  const rk=S.drivers.map(x=>({x,a:yAvg(x)})).filter(r=>r.a!=null).sort((p,q)=>q.a-p.a),pos=rk.findIndex(r=>r.x===n);
  let hi=-1,lo=-1;sc.forEach((v,m)=>{if(v==null)return;if(hi<0||v>sc[hi])hi=m;if(lo<0||v<sc[lo])lo=m});
- pHead(doc,'KPI Driver '+CFG.year+': '+n,'Laporan penilaian perorangan');
+ pHead(doc,'KPI Driver Polytron '+CFG.year+': '+n,'Laporan penilaian perorangan');
  pBox(doc,14,24,64,'Rata-rata skor setahun',a==null?'-':r2(a)+'%');
  pBox(doc,81,24,64,'Peringkat (dari '+rk.length+' driver)',pos<0?'-':'#'+(pos+1));
  pBox(doc,148,24,64,'Tertinggi'+(hi>=0?': '+BLN[hi]:''),hi>=0?r2(sc[hi])+'%':'-');
@@ -446,13 +474,13 @@ function pdfDriver(doc,n,first){
  const nums=body.map(()=>[]);nums[nums.length-1]=[undefined,...sc,a];
  const fy=pTable(doc,['Parameter',...BLN,'Rata-rata'],body,nums,102,{c0:46,fs:7.5,pad:1.5,boldLast:true});
  const L=loss([n],YM).sort((x,y)=>y.lost-x.lost).slice(0,3);
- doc.setFontSize(8.5);doc.setTextColor(31,38,32);
+ doc.setFontSize(8.5);doc.setTextColor(26,26,29);
  if(L.length&&L[0].lost>=.05)doc.text('Parameter yang paling menurunkan skor: '+L.filter(l=>l.lost>=.05).map(l=>l.p.name+' (-'+r2(l.lost)+' poin)').join(', ')+'.',14,fy+7);
  else if(k)doc.text('Tidak ada parameter yang menurunkan skor secara berarti.',14,fy+7)}
 
 function pdfCmp(){
  const c=CMP;if(!c)return;const doc=pdfDoc();if(!doc)return;const ys=c.ys,L=ys[ys.length-1];
- pHead(doc,'Perbandingan KPI Driver antar tahun',ys[0].y+(ys.length>1?' sampai '+L.y:'')+', rata-rata skor akhir');
+ pHead(doc,'Perbandingan KPI Driver Polytron antar tahun',ys[0].y+(ys.length>1?' sampai '+L.y:'')+', rata-rata skor akhir');
  pBox(doc,14,24,64,'Rata-rata tim '+L.y,r2(L.team)+'%');
  pBox(doc,81,24,64,c.td?'Poin dibanding '+c.td.from:'Tahun pembanding',c.td?sgn(c.td.v):'-');
  pBox(doc,148,24,64,'Tahun tertinggi',c.best.y+'  ('+r2(c.best.team)+'%)');
@@ -472,14 +500,14 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{V=b.dataset.v;
 $('#tb-year').textContent='Dashboard '+CFG.year;
 
 $('#per').onchange=e=>{P=e.target.value;render()};
-$('#theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark'};
+$('#theme').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('kpi-theme',r.dataset.theme)}catch(e){}};
 addEventListener('storage',e=>{if(e.key===CFG.key)render()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&KPI.user&&KPI.onRefresh)KPI.onRefresh()});
 function yearUI(){const n=new Date().getFullYear(),ys=new Set([2024,2025,2026,2027,CFG.year,n,n+1,...((window.KPI&&KPI.years)||[])]);
  try{Object.keys(localStorage).forEach(k=>{const m=/^kpi-driver-(\d{4})$/.exec(k);if(m)ys.add(+m[1])})}catch(e){}
  const s=$('#yr');s.innerHTML=[...ys].sort().map(y=>`<option ${y===CFG.year?'selected':''}>${y}</option>`).join('');
  s.onchange=()=>{location.search='?y='+s.value};
- $('#ttl').textContent=$('#ttl').textContent.replace('2027',CFG.year);document.title=document.title.replace('2027',CFG.year);
+ $('#ttl-y').textContent=CFG.year;document.title=document.title.replace('2027',CFG.year);
  document.querySelectorAll('a[data-nav]').forEach(a=>a.href=a.dataset.nav+'?y='+CFG.year)}
 function applyRole(){
  if(KPI.role==='pelihat')document.querySelectorAll('a[data-nav="index.html"],a[data-nav="import.html"]').forEach(a=>a.remove());

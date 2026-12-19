@@ -41,18 +41,20 @@
   }
 
   /* ---------- tampilan: layar login, toast, lencana pengguna ---------- */
-  const CSS = '#kpi-ov{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:var(--bg,#f2f3ee);color:var(--ink,#1f2620);font:16px/1.5 var(--b,system-ui,sans-serif)}#kpi-ov[hidden]{display:none}' +
-    '.kpi-card{max-width:430px;width:100%;background:var(--surface,#fff);border:1px solid var(--line,#d9dccf);border-radius:12px;padding:26px;text-align:center}' +
+  const CSS = '#kpi-ov{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:var(--bg,#fafafa);color:var(--ink,#1a1a1d);font:16px/1.5 var(--b,system-ui,sans-serif)}#kpi-ov[hidden]{display:none}' +
+    '.kpi-card{max-width:430px;width:100%;background:var(--surface,#fff);border:1px solid var(--line,#e6e6ea);border-radius:12px;padding:26px;text-align:center}' +
     '.kpi-card h2{margin:0 0 8px;font:700 24px var(--h,system-ui,sans-serif)}.kpi-card p{margin:0 0 14px}' +
-    '.kpi-btn{background:var(--brand,#3f4a3c);color:var(--brand-ink,#f2f3ee);border:0;border-radius:6px;padding:11px 18px;cursor:pointer;font:600 15px var(--b,system-ui,sans-serif);margin:3px}' +
-    '.kpi-btn.alt{background:none;color:inherit;border:1px solid var(--line,#d9dccf)}.kpi-note{color:var(--mute,#667064);font-size:14px}.kpi-bad{color:#b3402e;font-size:14px}' +
+    '.kpi-btn{background:var(--brand,#ee1b24);color:var(--brand-ink,#fff);border:0;border-radius:6px;padding:11px 18px;cursor:pointer;font:600 15px var(--b,system-ui,sans-serif);margin:3px}' +
+    '.kpi-btn.alt{background:none;color:inherit;border:1px solid var(--line,#e6e6ea)}.kpi-note{color:var(--mute,#6a6a73);font-size:14px}.kpi-bad{color:#b3402e;font-size:14px}' +
     '.kpi-badge{display:inline-flex;gap:6px;align-items:center;font-size:13px}.kpi-badge>span{opacity:.85}' +
-    '.kpi-toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:10000;max-width:92vw;background:#1f2620;color:#f2f3ee;padding:10px 16px;border-radius:8px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)}.kpi-toast.bad{background:#8f2a1a}';
+    '.kpi-toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:10000;max-width:92vw;background:#1a1a1d;color:#fff;padding:10px 16px;border-radius:8px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)}.kpi-toast.bad{background:#a3121a}.kpi-logo{height:64px;width:auto;display:block;margin:0 auto 12px}' +
+    '#kpi-warn{position:fixed;left:0;right:0;top:0;z-index:10001;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 14px;background:var(--brand,#ee1b24);color:#fff;font:600 14px/1.4 system-ui,sans-serif}' +
+    '#kpi-warn button{background:#fff;color:#ee1b24;border:0;border-radius:6px;padding:6px 12px;font:600 13px system-ui,sans-serif;cursor:pointer}';
 
   function overlay(h) {
     let o = document.getElementById('kpi-ov');
     if (!o) { o = document.createElement('div'); o.id = 'kpi-ov'; document.body.appendChild(o); }
-    o.innerHTML = '<div class="kpi-card">' + h + '</div>'; o.hidden = false; return o;
+    o.innerHTML = '<div class="kpi-card"><img class="kpi-logo" src="logo.png" alt="" onerror="this.remove()">' + h + '</div>'; o.hidden = false; return o;
   }
   const hideOv = () => { const o = document.getElementById('kpi-ov'); if (o) o.hidden = true; };
   const card = (t, p, extra) => '<h2>' + t + '</h2><p>' + p + '</p>' + (extra || '');
@@ -64,7 +66,48 @@
   K.fail = e => { K.toast('Gagal: ' + errText(e), true); if (window.console) console.error(e); };
   K.run = p => Promise.resolve(p).then(() => { K.toast('Tersimpan di server'); }, K.fail);
 
-  function signOutAndReload() { auth.signOut().then(() => location.reload()); }
+  function signOutAndReload() { clearLogin(); auth.signOut().then(() => location.reload(), () => location.reload()); }
+  /* ---------- sesi: logout otomatis setelah K.sessionMs sejak login ---------- */
+  const LK = 'kpi-login-at';
+  K.sessionMs = 60 * 60 * 1000;  // lama sesi maksimum (1 jam)
+  K.warnMs = 2 * 60 * 1000;      // peringatan menjelang sesi berakhir
+  let memT = 0;
+  const getLogin = () => { try { const v = +localStorage.getItem(LK); if (v) return v; } catch (e) { /* abaikan */ } return memT; };
+  const setLogin = t => { memT = t; try { localStorage.setItem(LK, String(t)); } catch (e) { /* abaikan */ } };
+  const clearLogin = () => { memT = 0; try { localStorage.removeItem(LK); } catch (e) { /* abaikan */ } };
+  const fmtDur = ms => { const m = Math.round(ms / 60000); return m % 60 === 0 ? (m / 60) + ' jam' : m + ' menit'; };
+  function expire() {
+    clearLogin();
+    try { sessionStorage.setItem('kpi-expired', '1'); } catch (e) { /* abaikan */ }
+    auth.signOut().then(() => location.reload(), () => location.reload());
+  }
+  const hideWarn = () => { const w = document.getElementById('kpi-warn'); if (w) w.remove(); };
+  function showWarn(left) {
+    let w = document.getElementById('kpi-warn');
+    if (!w) {
+      w = document.createElement('div'); w.id = 'kpi-warn'; w.setAttribute('role', 'alert');
+      w.innerHTML = '<span id="kpi-wt"></span><button type="button" id="kpi-ext">Perpanjang ' + fmtDur(K.sessionMs) + '</button>';
+      document.body.appendChild(w);
+      document.getElementById('kpi-ext').onclick = () => { setLogin(Date.now()); hideWarn(); K.toast('Sesi diperpanjang ' + fmtDur(K.sessionMs)); };
+    }
+    const s = Math.max(0, Math.ceil(left / 1000));
+    document.getElementById('kpi-wt').textContent = 'Sesi berakhir dalam ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + '. Simpan pekerjaan Anda.';
+  }
+  K.extendSession = () => { setLogin(Date.now()); hideWarn(); };
+  function watchSession() {
+    const tick = () => {
+      const t = getLogin();
+      if (!t) { setLogin(Date.now()); return; }
+      const left = K.sessionMs - (Date.now() - t);
+      if (left <= 0) { expire(); return; }
+      if (left <= K.warnMs) showWarn(left); else hideWarn();
+    };
+    setInterval(tick, 1000);
+    document.addEventListener('visibilitychange', tick);
+    window.addEventListener('focus', tick);
+    tick();
+  }
+
 
   function badge() {
     const t = document.querySelector('.tools'); if (!t) return;
@@ -84,12 +127,16 @@
     catch (e) { overlay(card('Gagal memulai', esc(errText(e)))); return; }
     overlay(card('Memuat…', 'Memeriksa status login.'));
     auth.onAuthStateChanged(async u => {
-      if (started) return;
+      if (started) { if (!u) { clearLogin(); location.reload(); } return; }
       if (!u) {
-        overlay(card('KPI Driver', 'Masuk dengan akun Google yang sudah didaftarkan oleh admin.',
-          '<button class="kpi-btn" id="kpi-in" type="button">Masuk dengan Google</button><p class="kpi-bad" id="kpi-msg"></p>'));
+        let note = '';
+        try { if (sessionStorage.getItem('kpi-expired')) { note = '<p class="kpi-note">Sesi berakhir karena sudah lebih dari ' + fmtDur(K.sessionMs) + '. Silakan masuk kembali.</p>'; sessionStorage.removeItem('kpi-expired'); } } catch (e) { /* abaikan */ }
+        overlay(card('KPI DRIVER <span style="color:var(--brand,#ee1b24)">POLYTRON</span>', 'Masuk dengan akun Google yang sudah didaftarkan oleh admin.',
+          note + '<button class="kpi-btn" id="kpi-in" type="button">Masuk dengan Google</button><p class="kpi-bad" id="kpi-msg"></p>'));
         document.getElementById('kpi-in').onclick = () => {
+          setLogin(Date.now());
           auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => {
+            clearLogin();
             const c = e && e.code, m = c === 'auth/popup-blocked' ? 'Popup diblokir browser. Izinkan popup untuk situs ini lalu coba lagi.'
               : c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request' ? 'Jendela login ditutup sebelum selesai.'
               : c === 'auth/unauthorized-domain' ? 'Alamat situs ini belum diizinkan di Firebase (Authentication, Settings, Authorized domains).'
@@ -99,6 +146,9 @@
         };
         return;
       }
+      const t0 = getLogin();
+      if (t0 && Date.now() - t0 > K.sessionMs) { expire(); return; }
+      if (!t0) setLogin(Date.now());
       K.user = u;
       try { const s = await db.doc('staff/' + u.email.toLowerCase()).get(); K.role = s.exists ? s.data().role : null; }
       catch (e) { overlay(card('Gagal membaca hak akses', esc(errText(e)), '<button class="kpi-btn" onclick="location.reload()">Coba lagi</button><button class="kpi-btn alt" id="kpi-so" type="button">Keluar</button>')); document.getElementById('kpi-so').onclick = signOutAndReload; return; }
@@ -113,7 +163,7 @@
         overlay(card('Halaman tidak tersedia', 'Peran Anda (' + esc(K.role) + ') tidak bisa membuka halaman ini.', '<button class="kpi-btn alt" id="kpi-so" type="button">Keluar</button>'));
         document.getElementById('kpi-so').onclick = signOutAndReload; return;
       }
-      started = true; hideOv(); badge();
+      started = true; hideOv(); badge(); watchSession();
       try { await cb(); } catch (e) { K.fail(e); }
     });
   };

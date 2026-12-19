@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KPI Driver 2027</title>
+<title>KPI Driver Polytron 2027</title>
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ee1b24">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
@@ -11,14 +14,10 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="kpi-cloud.js"></script>
+<script>try{var t=localStorage.getItem("kpi-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
-:root{--bg:#f2f3ee;--surface:#fff;--ink:#1f2620;--mute:#667064;--line:#d9dccf;--brand:#3f4a3c;--brand-ink:#f2f3ee;--amber:#e0a100;
---g:#d6ecd9;--gt:#1f5e33;--y:#fbefc2;--yt:#7a5a00;--r:#f6d4cd;--rt:#8f2a1a;--na:#ebece6;--nat:#8a9186;
---h:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--b:'Figtree','Segoe UI',system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#151a15;--surface:#1e251e;--ink:#e9ece4;--mute:#9aa496;--line:#323c31;--brand:#4d5b49;--brand-ink:#f2f3ee;
---g:#1d3b25;--gt:#9fd9b0;--y:#40350f;--yt:#f0cf68;--r:#4a211b;--rt:#f1a698;--na:#232a23;--nat:#7c867a}}
-:root[data-theme=dark]{--bg:#151a15;--surface:#1e251e;--ink:#e9ece4;--mute:#9aa496;--line:#323c31;--brand:#4d5b49;--brand-ink:#f2f3ee;
---g:#1d3b25;--gt:#9fd9b0;--y:#40350f;--yt:#f0cf68;--r:#4a211b;--rt:#f1a698;--na:#232a23;--nat:#7c867a}
+:root{--bg:#fafafa;--surface:#fff;--ink:#1a1a1d;--mute:#6a6a73;--line:#e6e6ea;--brand:#ee1b24;--brand-ink:#fff;--amber:#e0a100;--chart:#2b2b31;--g:#d6ecd9;--gt:#1f5e33;--y:#fbefc2;--yt:#7a5a00;--r:#fadad8;--rt:#a3121a;--na:#f0f0f2;--nat:#8b8b94;--h:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--b:'Figtree','Segoe UI',system-ui,sans-serif}
+:root[data-theme=dark]{--bg:#121214;--surface:#1c1c1f;--ink:#f2f2f4;--mute:#a1a1aa;--line:#343439;--brand:#f0424a;--brand-ink:#fff;--chart:#e8e8ec;--g:#1d3b25;--gt:#9fd9b0;--y:#40350f;--yt:#f0cf68;--r:#4a1d1f;--rt:#f4a3a6;--na:#26262a;--nat:#7d7d86;}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--b);padding-top:env(safe-area-inset-top,0px)}
@@ -79,15 +78,38 @@ svg text{fill:var(--mute);font:12px var(--b)}
 .toast.on{opacity:1}
 @media (max-width:640px){.prow{grid-template-columns:1fr 1fr}.prow>:first-child{grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== Tema Polytron: putih dan merah ===== */
+header{background:var(--surface);color:var(--ink);border-top:6px solid var(--brand);border-bottom:1px solid var(--line)}
+.top{align-items:center;padding:16px 0 12px}
+.brandbar{display:flex;align-items:center;gap:14px;min-width:0}
+.logo{height:56px;width:auto;display:block;flex:none}
+.top h1{font-size:clamp(19px,3.2vw,31px);line-height:1.12;letter-spacing:.01em}
+.pt{color:var(--brand)}
+.top p{margin:4px 0 0;color:var(--mute);opacity:1;font-size:14px;max-width:60ch}
+.lane{display:none}
+nav{padding-top:0}
+nav button[aria-selected=true]{border-color:var(--brand);color:var(--brand)}
+.tools select,.tools button,.tools a{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.tools select:hover,.tools button:hover,.tools a:hover{border-color:var(--brand);color:var(--brand)}
+.tools option{color:var(--ink);background:var(--surface)}
+.panel h2{padding-left:10px;border-left:4px solid var(--brand)}
+.stat{border-top:3px solid var(--brand)}
+main.wrap{padding-top:24px;padding-bottom:64px}
+.tools button,.tools select,.tools a{border-radius:6px;padding:6px 10px;font-size:14px;line-height:1.4;cursor:pointer}
+.stat b span{font-size:inherit;color:inherit}
+.stat b .up{color:var(--gc,#2e7d4f)}.stat b .down{color:var(--rc,#c62828)}
+.scroll svg,section.panel>svg{max-width:760px}
+@media (max-width:560px){.logo{height:44px}.brandbar{gap:10px}}
 </style>
 </head>
 <body>
 <header>
  <div class="wrap">
   <div class="top">
-   <div>
-    <h1 id="ttl">KPI Driver 2027</h1>
-    <p>Penilaian bulanan driver: absen, insiden, attitude, service excellent, administrasi, dan perawatan mobil.</p>
+   <div class="brandbar"><img class="logo" src="logo.png" alt="Logo Polytron">
+    <div><h1 id="ttl">KPI DRIVER <span class="pt">POLYTRON</span> <span id="ttl-y">2027</span></h1>
+    <p>Penilaian bulanan driver: absen, insiden, attitude, service excellent, administrasi, dan perawatan mobil.</p></div>
    </div>
    <div class="tools">
     <select id="yr" aria-label="Tahun"></select>
@@ -228,14 +250,14 @@ function vAtur(){
 
 function dl(n,c,t){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:t}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});
-$('#theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark'};
+$('#theme').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('kpi-theme',r.dataset.theme)}catch(e){}};
 function allYears(){const n=new Date().getFullYear(),ys=new Set([2024,2025,2026,2027,CFG.year,n,n+1,...((window.KPI&&KPI.years)||[])]);
  try{Object.keys(localStorage).forEach(k=>{const m=/^kpi-driver-(\d{4})$/.exec(k);if(m)ys.add(+m[1])})}catch(e){}
  return [...ys].sort()}
 function yearUI(){
  const s=$('#yr');s.innerHTML=allYears().map(y=>`<option ${y===CFG.year?'selected':''}>${y}</option>`).join('');
  s.onchange=()=>{location.search='?y='+s.value};
- $('#ttl').textContent=$('#ttl').textContent.replace('2027',CFG.year);document.title=document.title.replace('2027',CFG.year);
+ $('#ttl-y').textContent=CFG.year;document.title=document.title.replace('2027',CFG.year);
  document.querySelectorAll('a[data-nav]').forEach(a=>a.href=a.dataset.nav+'?y='+CFG.year)}
 function applyRole(){
  if(KPI.role!=='admin'){const t=document.querySelector('nav [data-v=atur]');if(t)t.remove();document.querySelectorAll('a[data-nav="import.html"]').forEach(a=>a.remove())}}

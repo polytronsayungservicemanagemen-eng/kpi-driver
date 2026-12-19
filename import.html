@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Impor data KPI Driver</title>
+<title>Impor data KPI Driver Polytron</title>
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ee1b24">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
@@ -12,11 +15,10 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="kpi-cloud.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>try{var t=localStorage.getItem("kpi-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
-:root{--bg:#f2f3ee;--surface:#fff;--ink:#1f2620;--mute:#667064;--line:#d9dccf;--brand:#3f4a3c;--brand-ink:#f2f3ee;--amber:#e0a100;--ok:#1f5e33;--warn:#7a5a00;--bad:#8f2a1a;--na:#ebece6;
---h:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--b:'Figtree','Segoe UI',system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#151a15;--surface:#1e251e;--ink:#e9ece4;--mute:#9aa496;--line:#323c31;--brand:#4d5b49;--ok:#9fd9b0;--warn:#f0cf68;--bad:#f1a698;--na:#232a23}}
-:root[data-theme=dark]{--bg:#151a15;--surface:#1e251e;--ink:#e9ece4;--mute:#9aa496;--line:#323c31;--brand:#4d5b49;--ok:#9fd9b0;--warn:#f0cf68;--bad:#f1a698;--na:#232a23}
+:root{--bg:#fafafa;--surface:#fff;--ink:#1a1a1d;--mute:#6a6a73;--line:#e6e6ea;--brand:#ee1b24;--brand-ink:#fff;--amber:#e0a100;--chart:#2b2b31;--ok:#1f5e33;--warn:#7a5a00;--bad:#a3121a;--na:#f0f0f2;--h:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--b:'Figtree','Segoe UI',system-ui,sans-serif}
+:root[data-theme=dark]{--bg:#121214;--surface:#1c1c1f;--ink:#f2f2f4;--mute:#a1a1aa;--line:#343439;--brand:#f0424a;--brand-ink:#fff;--chart:#e8e8ec;--ok:#9fd9b0;--warn:#f0cf68;--bad:#f4a3a6;--na:#26262a;}
 *{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--b);padding-top:env(safe-area-inset-top,0px)}
 h1,h2{font-family:var(--h);margin:0;letter-spacing:-.01em}
@@ -55,12 +57,35 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font
 th,td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line)}
 th{color:var(--mute);font-weight:600;font-size:13px}
 .res{background:var(--na);border-radius:8px;padding:12px 14px;margin-top:14px}
+
+/* ===== Tema Polytron: putih dan merah ===== */
+header{background:var(--surface);color:var(--ink);border-top:6px solid var(--brand);border-bottom:1px solid var(--line)}
+.top{align-items:center;padding:16px 0 12px}
+.brandbar{display:flex;align-items:center;gap:14px;min-width:0}
+.logo{height:56px;width:auto;display:block;flex:none}
+.top h1{font-size:clamp(19px,3.2vw,31px);line-height:1.12;letter-spacing:.01em}
+.pt{color:var(--brand)}
+.top p{margin:4px 0 0;color:var(--mute);opacity:1;font-size:14px;max-width:60ch}
+.lane{display:none}
+nav{padding-top:0}
+nav button[aria-selected=true]{border-color:var(--brand);color:var(--brand)}
+.tools select,.tools button,.tools a{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.tools select:hover,.tools button:hover,.tools a:hover{border-color:var(--brand);color:var(--brand)}
+.tools option{color:var(--ink);background:var(--surface)}
+.panel h2{padding-left:10px;border-left:4px solid var(--brand)}
+.stat{border-top:3px solid var(--brand)}
+main.wrap{padding-top:24px;padding-bottom:64px}
+.tools button,.tools select,.tools a{border-radius:6px;padding:6px 10px;font-size:14px;line-height:1.4;cursor:pointer}
+.stat b span{font-size:inherit;color:inherit}
+.stat b .up{color:var(--gc,#2e7d4f)}.stat b .down{color:var(--rc,#c62828)}
+.scroll svg,section.panel>svg{max-width:760px}
+@media (max-width:560px){.logo{height:44px}.brandbar{gap:10px}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
  <div class="top">
-  <div><h1>Impor data KPI Driver</h1><p>Masukkan data Excel tahun-tahun sebelumnya ke website ini.</p></div>
+  <div class="brandbar"><img class="logo" src="logo.png" alt="Logo Polytron"><div><h1>IMPOR DATA KPI DRIVER <span class="pt">POLYTRON</span></h1><p>Masukkan data Excel tahun-tahun sebelumnya ke website ini.</p></div></div>
   <div class="tools"><a href="index.html">Input &amp; pengelolaan</a><a href="dashboard.html">Dashboard</a></div>
  </div>
  <div class="lane" aria-hidden="true"></div>
